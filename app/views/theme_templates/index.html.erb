@@ -1,0 +1,67 @@
+<h1>
+  List of all themes
+</h1>
+
+<hr>
+
+<article>
+  <header>
+    <h2>
+      Add a new theme
+    </h2>
+  </header>
+
+  <form action="/insert_theme" method="post">
+    <div>
+      <label for="title_box">
+        Title
+      </label>
+
+      <input type="text" id="title_box" name="query_title">
+    </div>
+
+    <div>
+      <label for="description_box">
+        Description
+      </label>
+
+      <input type="text" id="description_box" name="query_description">
+    </div>
+
+    <div>
+      <label for="theme_date_box">
+        Theme date
+      </label>
+
+      <input type="date" id="theme_date_box" name="query_theme_date">
+    </div>
+
+    <div>
+      <label for="category_box">
+        Category
+      </label>
+
+      <input type="text" id="category_box" name="query_category">
+    </div>
+
+    <button type="submit">
+      Create theme
+    </button>
+  </form>
+</article>
+
+<hr>
+
+<article>
+  <ul>
+    <% @list_of_themes.each do |a_theme| %>
+      <li>
+        <a href="/themes/<%= a_theme.id %>">
+          Theme #<%= a_theme.id %>
+        </a>
+      </li>
+    <% end %>
+  </ul>
+</article>
+
+<hr>

@@ -1,0 +1,75 @@
+<h1>
+  List of all photos
+</h1>
+
+<hr>
+
+<article>
+  <header>
+    <h2>
+      Add a new photo
+    </h2>
+  </header>
+
+  <form action="/insert_photo" method="post">
+    <div>
+      <label for="image_url_box">
+        Image url
+      </label>
+
+      <input type="text" id="image_url_box" name="query_image_url">
+    </div>
+
+    <div>
+      <label for="caption_box">
+        Caption
+      </label>
+
+      <input type="text" id="caption_box" name="query_caption">
+    </div>
+
+    <div>
+      <label for="location_name_box">
+        Location name
+      </label>
+
+      <input type="text" id="location_name_box" name="query_location_name">
+    </div>
+
+    <div>
+      <label for="user_id_box">
+        User
+      </label>
+
+      <input type="text" id="user_id_box" name="query_user_id">
+    </div>
+
+    <div>
+      <label for="theme_id_box">
+        Theme
+      </label>
+
+      <input type="text" id="theme_id_box" name="query_theme_id">
+    </div>
+
+    <button type="submit">
+      Create photo
+    </button>
+  </form>
+</article>
+
+<hr>
+
+<article>
+  <ul>
+    <% @list_of_photos.each do |a_photo| %>
+      <li>
+        <a href="/photos/<%= a_photo.id %>">
+          Photo #<%= a_photo.id %>
+        </a>
+      </li>
+    <% end %>
+  </ul>
+</article>
+
+<hr>

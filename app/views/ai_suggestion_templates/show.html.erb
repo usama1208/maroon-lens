@@ -1,0 +1,126 @@
+<h1>
+  Ai suggestion #<%= @the_ai_suggestion.id %> details
+</h1>
+
+<article>
+  <div>
+    <a href="/ai_suggestions">
+      Go back
+    </a>
+  </div>
+
+  <div>
+    <a href="/delete_ai_suggestion/<%= @the_ai_suggestion.id %>">
+      Delete ai suggestion
+    </a>
+  </div>
+  <dl>
+    <dt>
+      Photo
+    </dt>
+    <dd>
+      <%= @the_ai_suggestion.photo_id %>
+    </dd>
+
+    <dt>
+      User
+    </dt>
+    <dd>
+      <%= @the_ai_suggestion.user_id %>
+    </dd>
+
+    <dt>
+      Suggestion type
+    </dt>
+    <dd>
+      <%= @the_ai_suggestion.suggestion_type %>
+    </dd>
+
+    <dt>
+      Tone
+    </dt>
+    <dd>
+      <%= @the_ai_suggestion.tone %>
+    </dd>
+
+    <dt>
+      Response
+    </dt>
+    <dd>
+      <%= @the_ai_suggestion.response %>
+    </dd>
+
+    <dt>
+      Created at
+    </dt>
+    <dd>
+      <%= time_ago_in_words(@the_ai_suggestion.created_at) %> ago
+    </dd>
+
+    <dt>
+      Updated at
+    </dt>
+    <dd>
+      <%= time_ago_in_words(@the_ai_suggestion.updated_at) %> ago
+    </dd>
+  </dl>
+</article>
+
+<hr>
+
+
+<article>
+  <header>
+    <h2>
+      Edit ai suggestion
+    </h2>
+  </header>
+
+  <form action="/modify_ai_suggestion/<%= @the_ai_suggestion.id %>"  method="post" >
+    <div>
+      <label for="photo_id_box">
+        Photo
+      </label>
+
+      <input type="text" id="photo_id_box" name="query_photo_id" value="<%= @the_ai_suggestion.photo_id %>">
+    </div>
+
+    <div>
+      <label for="user_id_box">
+        User
+      </label>
+
+      <input type="text" id="user_id_box" name="query_user_id" value="<%= @the_ai_suggestion.user_id %>">
+    </div>
+
+    <div>
+      <label for="suggestion_type_box">
+        Suggestion type
+      </label>
+
+      <input type="text" id="suggestion_type_box" name="query_suggestion_type" value="<%= @the_ai_suggestion.suggestion_type %>">
+    </div>
+
+    <div>
+      <label for="tone_box">
+        Tone
+      </label>
+
+      <input type="text" id="tone_box" name="query_tone" value="<%= @the_ai_suggestion.tone %>">
+    </div>
+
+    <div>
+      <label for="response_box">
+        Response
+      </label>
+
+      <input type="text" id="response_box" name="query_response" value="<%= @the_ai_suggestion.response %>">
+    </div>
+
+    <button type="submit">
+      Update ai suggestion
+    </button>
+  </form>
+</article>
+
+<hr>

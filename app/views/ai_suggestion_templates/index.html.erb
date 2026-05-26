@@ -1,0 +1,75 @@
+<h1>
+  List of all ai suggestions
+</h1>
+
+<hr>
+
+<article>
+  <header>
+    <h2>
+      Add a new ai suggestion
+    </h2>
+  </header>
+
+  <form action="/insert_ai_suggestion" method="post">
+    <div>
+      <label for="photo_id_box">
+        Photo
+      </label>
+
+      <input type="text" id="photo_id_box" name="query_photo_id">
+    </div>
+
+    <div>
+      <label for="user_id_box">
+        User
+      </label>
+
+      <input type="text" id="user_id_box" name="query_user_id">
+    </div>
+
+    <div>
+      <label for="suggestion_type_box">
+        Suggestion type
+      </label>
+
+      <input type="text" id="suggestion_type_box" name="query_suggestion_type">
+    </div>
+
+    <div>
+      <label for="tone_box">
+        Tone
+      </label>
+
+      <input type="text" id="tone_box" name="query_tone">
+    </div>
+
+    <div>
+      <label for="response_box">
+        Response
+      </label>
+
+      <input type="text" id="response_box" name="query_response">
+    </div>
+
+    <button type="submit">
+      Create ai suggestion
+    </button>
+  </form>
+</article>
+
+<hr>
+
+<article>
+  <ul>
+    <% @list_of_ai_suggestions.each do |an_ai_suggestion| %>
+      <li>
+        <a href="/ai_suggestions/<%= an_ai_suggestion.id %>">
+          Ai suggestion #<%= an_ai_suggestion.id %>
+        </a>
+      </li>
+    <% end %>
+  </ul>
+</article>
+
+<hr>
