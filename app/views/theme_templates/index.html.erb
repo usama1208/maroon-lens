@@ -1,6 +1,10 @@
 <h1>
-  List of all themes
+  Themes
 </h1>
+
+<p>
+  Browse photo prompts and see submissions under each theme.
+</p>
 
 <hr>
 
@@ -25,7 +29,7 @@
         Description
       </label>
 
-      <input type="text" id="description_box" name="query_description">
+      <textarea id="description_box" name="query_description"></textarea>
     </div>
 
     <div>
@@ -52,16 +56,43 @@
 
 <hr>
 
-<article>
-  <ul>
-    <% @list_of_themes.each do |a_theme| %>
-      <li>
-        <a href="/themes/<%= a_theme.id %>">
-          Theme #<%= a_theme.id %>
-        </a>
-      </li>
-    <% end %>
-  </ul>
-</article>
+<h2>
+  All themes
+</h2>
 
-<hr>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+  <% @list_of_themes.each do |a_theme| %>
+    <article>
+      <h3>
+        <a href="/themes/<%= a_theme.id %>">
+          <%= a_theme.title %>
+        </a>
+      </h3>
+
+      <p>
+        <%= a_theme.description %>
+      </p>
+
+      <p>
+        <strong>Date:</strong>
+        <%= a_theme.theme_date %>
+      </p>
+
+      <p>
+        <strong>Category:</strong>
+        <%= a_theme.category %>
+      </p>
+
+      <p>
+        <strong>Photos:</strong>
+        <%= a_theme.photos.count %>
+      </p>
+
+      <p>
+        <a href="/themes/<%= a_theme.id %>">
+          View theme gallery
+        </a>
+      </p>
+    </article>
+  <% end %>
+</div>

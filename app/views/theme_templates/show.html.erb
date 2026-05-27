@@ -1,66 +1,104 @@
 <h1>
-  Theme #<%= @the_theme.id %> details
+  <%= @the_theme.title %>
 </h1>
 
 <article>
-  <div>
+  <p>
+    <strong>Description:</strong>
+    <%= @the_theme.description %>
+  </p>
+
+  <p>
+    <strong>Date:</strong>
+    <%= @the_theme.theme_date %>
+  </p>
+
+  <p>
+    <strong>Category:</strong>
+    <%= @the_theme.category %>
+  </p>
+
+  <p>
+    <strong>Total photos:</strong>
+    <%= @the_theme.photos.count %>
+  </p>
+
+  <p>
     <a href="/themes">
-      Go back
+      Back to all themes
     </a>
-  </div>
-
-  <div>
-    <a href="/delete_theme/<%= @the_theme.id %>">
-      Delete theme
-    </a>
-  </div>
-  <dl>
-    <dt>
-      Title
-    </dt>
-    <dd>
-      <%= @the_theme.title %>
-    </dd>
-
-    <dt>
-      Description
-    </dt>
-    <dd>
-      <%= @the_theme.description %>
-    </dd>
-
-    <dt>
-      Theme date
-    </dt>
-    <dd>
-      <%= @the_theme.theme_date %>
-    </dd>
-
-    <dt>
-      Category
-    </dt>
-    <dd>
-      <%= @the_theme.category %>
-    </dd>
-
-    <dt>
-      Created at
-    </dt>
-    <dd>
-      <%= time_ago_in_words(@the_theme.created_at) %> ago
-    </dd>
-
-    <dt>
-      Updated at
-    </dt>
-    <dd>
-      <%= time_ago_in_words(@the_theme.updated_at) %> ago
-    </dd>
-  </dl>
+  </p>
 </article>
 
 <hr>
 
+<h2>
+  Photos for this theme
+</h2>
+
+<% if @the_theme.photos.any? %>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+    <% @the_theme.photos.order({ :created_at => :desc }).each do |a_photo| %>
+      <article>
+        <% if a_photo.image_url.present? %>
+          <a href="/photos/<%= a_photo.id %>">
+            <img src="<%= a_photo.image_url %>" alt="<%= a_photo.caption %>" style="width: 100%; height: 220px; object-fit: cover; border-radius: 8px;">
+          </a>
+        <% end %>
+
+        <h3>
+          <a href="/photos/<%= a_photo.id %>">
+            Photo #<%= a_photo.id %>
+          </a>
+        </h3>
+
+        <p>
+          <%= a_photo.caption %>
+        </p>
+
+        <% if a_photo.user.present? %>
+          <p>
+            Posted by
+            <a href="/users/<%= a_photo.user.id %>">
+              <% if a_photo.user.username.present? %>
+                <%= a_photo.user.username %>
+              <% else %>
+                <%= a_photo.user.email %>
+              <% end %>
+            </a>
+          </p>
+        <% end %>
+
+        <% if a_photo.location_name.present? %>
+          <p>
+            Location:
+            <a href="https://www.google.com/maps/search/?api=1&query=<%= a_photo.location_name %>" target="_blank">
+              <%= a_photo.location_name %>
+            </a>
+          </p>
+        <% end %>
+
+        <p>
+          👍 <%= a_photo.likes.count %>
+          |
+          💬 <%= a_photo.comments.count %>
+        </p>
+
+        <p>
+          <a href="/photos/<%= a_photo.id %>">
+            View details
+          </a>
+        </p>
+      </article>
+    <% end %>
+  </div>
+<% else %>
+  <p>
+    No photos have been submitted for this theme yet.
+  </p>
+<% end %>
+
+<hr>
 
 <article>
   <header>
@@ -69,7 +107,7 @@
     </h2>
   </header>
 
-  <form action="/modify_theme/<%= @the_theme.id %>"  method="post" >
+  <form action="/modify_theme/<%= @the_theme.id %>" method="post">
     <div>
       <label for="title_box">
         Title
@@ -83,7 +121,7 @@
         Description
       </label>
 
-      <input type="text" id="description_box" name="query_description" value="<%= @the_theme.description %>">
+      <textarea id="description_box" name="query_description"><%= @the_theme.description %></textarea>
     </div>
 
     <div>
@@ -108,4 +146,8 @@
   </form>
 </article>
 
-<hr>
+<p>
+  <a href="/delete_theme/<%= @the_theme.id %>">
+    Delete theme
+  </a>
+</p>
