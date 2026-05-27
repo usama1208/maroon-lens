@@ -10,7 +10,6 @@ Rails.application.routes.draw do
   get("/ai_suggestions/:path_id", { :controller => "ai_suggestions", :action => "show" })
 
   # UPDATE
-
   post("/modify_ai_suggestion/:path_id", { :controller => "ai_suggestions", :action => "update" })
 
   # DELETE
@@ -29,7 +28,6 @@ Rails.application.routes.draw do
   get("/likes/:path_id", { :controller => "likes", :action => "show" })
 
   # UPDATE
-
   post("/modify_like/:path_id", { :controller => "likes", :action => "update" })
 
   # DELETE
@@ -48,7 +46,6 @@ Rails.application.routes.draw do
   get("/comments/:path_id", { :controller => "comments", :action => "show" })
 
   # UPDATE
-
   post("/modify_comment/:path_id", { :controller => "comments", :action => "update" })
 
   # DELETE
@@ -67,7 +64,6 @@ Rails.application.routes.draw do
   get("/photos/:path_id", { :controller => "photos", :action => "show" })
 
   # UPDATE
-
   post("/modify_photo/:path_id", { :controller => "photos", :action => "update" })
 
   # DELETE
@@ -86,7 +82,6 @@ Rails.application.routes.draw do
   get("/themes/:path_id", { :controller => "themes", :action => "show" })
 
   # UPDATE
-
   post("/modify_theme/:path_id", { :controller => "themes", :action => "update" })
 
   # DELETE
@@ -94,7 +89,8 @@ Rails.application.routes.draw do
 
   #------------------------------
 
+  # Homepage
+  get("/", { :controller => "photos", :action => "index" })
+
   devise_for :users
-  # This is a blank app! Pick your first screen, build out the RCAV, and go from there. E.g.:
-  # get("/your_first_screen", { :controller => "pages", :action => "first" })
 end
