@@ -1,6 +1,10 @@
 <h1>
-  List of all photos
+  Maroon Lens
 </h1>
+
+<p>
+  A daily photo prompt gallery for UChicago campus life.
+</p>
 
 <hr>
 
@@ -11,61 +15,114 @@
     </h2>
   </header>
 
-  <form action="/insert_photo" method="post">
-    <div>
-      <label for="image_url_box">
-        Image url
-      </label>
+  <% if current_user.present? %>
+    <form action="/insert_photo" method="post">
+      <div>
+        <label for="image_url_box">
+          Image URL
+        </label>
 
-      <input type="text" id="image_url_box" name="query_image_url">
-    </div>
+        <input type="text" id="image_url_box" name="query_image_url">
+      </div>
 
-    <div>
-      <label for="caption_box">
-        Caption
-      </label>
+      <div>
+        <label for="caption_box">
+          Caption
+        </label>
 
-      <input type="text" id="caption_box" name="query_caption">
-    </div>
+        <input type="text" id="caption_box" name="query_caption">
+      </div>
 
-    <div>
-      <label for="location_name_box">
-        Location name
-      </label>
+      <div>
+        <label for="location_name_box">
+          Location name
+        </label>
 
-      <input type="text" id="location_name_box" name="query_location_name">
-    </div>
+        <input type="text" id="location_name_box" name="query_location_name">
+      </div>
 
-    <div>
-      <label for="theme_id_box">
-        Theme
-      </label>
+      <div>
+        <label for="theme_id_box">
+          Theme
+        </label>
 
-      <input type="text" id="theme_id_box" name="query_theme_id">
-    </div>
+        <input type="text" id="theme_id_box" name="query_theme_id">
+      </div>
 
-    <button type="submit">
-      Create photo
-    </button>
-  </form>
+      <button type="submit">
+        Create photo
+      </button>
+    </form>
+  <% else %>
+    <p>
+      <a href="/users/sign_in">Sign in</a> to add a photo.
+    </p>
+  <% end %>
 </article>
 
 <hr>
 
-<article>
-  <ul>
-    <% @list_of_photos.each do |a_photo| %>
-      <li>
+<h2>
+  Photo Gallery
+</h2>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+  <% @list_of_photos.each do |a_photo| %>
+    <article>
+      <% if a_photo.image_url.present? %>
+        <a href="/photos/<%= a_photo.id %>">
+          <img src="<%= a_photo.image_url %>" alt="<%= a_photo.caption %>" style="width: 100%; height: 220px; object-fit: cover; border-radius: 8px;">
+        </a>
+      <% end %>
+
+      <h3>
         <a href="/photos/<%= a_photo.id %>">
           Photo #<%= a_photo.id %>
         </a>
+      </h3>
 
-        <% if a_photo.user.present? %>
-          by <%= a_photo.user.email %>
-        <% end %>
-      </li>
-    <% end %>
-  </ul>
-</article>
+      <p>
+        <%= a_photo.caption %>
+      </p>
+
+      <% if a_photo.user.present? %>
+        <p>
+          Posted by <%= a_photo.user.email %>
+        </p>
+      <% end %>
+
+      <% if a_photo.theme.present? %>
+        <p>
+          Theme: <%= a_photo.theme.title %>
+        </p>
+      <% else %>
+        <p>
+          Theme: #<%= a_photo.theme_id %>
+        </p>
+      <% end %>
+
+      <% if a_photo.location_name.present? %>
+        <p>
+          Location:
+          <a href="https://www.google.com/maps/search/?api=1&query=<%= a_photo.location_name %>" target="_blank">
+            <%= a_photo.location_name %>
+          </a>
+        </p>
+      <% end %>
+
+      <p>
+        👍 <%= a_photo.likes.count %>
+        |
+        💬 <%= a_photo.comments.count %>
+      </p>
+
+      <p>
+        <a href="/photos/<%= a_photo.id %>">
+          View details
+        </a>
+      </p>
+    </article>
+  <% end %>
+</div>
 
 <hr>
