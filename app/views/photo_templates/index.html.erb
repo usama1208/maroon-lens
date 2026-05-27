@@ -46,7 +46,13 @@
           Theme
         </label>
 
-        <input type="text" id="theme_id_box" name="query_theme_id">
+        <select id="theme_id_box" name="query_theme_id">
+          <% Theme.order({ :theme_date => :desc }).each do |a_theme| %>
+            <option value="<%= a_theme.id %>">
+            <%= a_theme.title %>
+            </option>
+          <% end %>
+        </select>
       </div>
 
       <button type="submit">
