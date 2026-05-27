@@ -48,10 +48,14 @@
 
   <dl>
     <dt>
-      Image url
+      Image
     </dt>
     <dd>
-      <%= @the_photo.image_url %>
+      <% if @the_photo.image_url.present? %>
+        <img src="<%= @the_photo.image_url %>" alt="<%= @the_photo.caption %>" style="width: 100%; max-width: 700px; height: auto; border-radius: 8px;">
+      <% else %>
+        No image provided.
+      <% end %>
     </dd>
 
     <dt>
@@ -62,10 +66,16 @@
     </dd>
 
     <dt>
-      Location name
+      Location
     </dt>
     <dd>
-      <%= @the_photo.location_name %>
+      <% if @the_photo.location_name.present? %>
+        <a href="https://www.google.com/maps/search/?api=1&query=<%= @the_photo.location_name %>" target="_blank">
+          <%= @the_photo.location_name %>
+        </a>
+      <% else %>
+        No location provided.
+      <% end %>
     </dd>
 
     <dt>
