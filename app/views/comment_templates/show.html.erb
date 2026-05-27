@@ -26,7 +26,11 @@
       User
     </dt>
     <dd>
-      <%= @the_comment.user_id %>
+      <% if @the_comment.user.present? %>
+        <%= @the_comment.user.email %>
+      <% else %>
+        Unknown user
+      <% end %>
     </dd>
 
     <dt>
@@ -69,14 +73,6 @@
       </label>
 
       <input type="text" id="body_box" name="query_body" value="<%= @the_comment.body %>">
-    </div>
-
-    <div>
-      <label for="user_id_box">
-        User
-      </label>
-
-      <input type="text" id="user_id_box" name="query_user_id" value="<%= @the_comment.user_id %>">
     </div>
 
     <div>
