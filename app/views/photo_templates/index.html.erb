@@ -11,7 +11,7 @@
 <article>
   <header>
     <h2>
-      Add a new photo
+      Share a campus photo
     </h2>
   </header>
 
@@ -22,7 +22,7 @@
           Image URL
         </label>
 
-        <input type="text" id="image_url_box" name="query_image_url">
+        <input type="text" id="image_url_box" name="query_image_url" placeholder="Paste an image URL">
       </div>
 
       <div>
@@ -30,7 +30,7 @@
           Caption
         </label>
 
-        <input type="text" id="caption_box" name="query_caption">
+        <input type="text" id="caption_box" name="query_caption" placeholder="Write a short caption">
       </div>
 
       <div>
@@ -38,7 +38,7 @@
           Location name
         </label>
 
-        <input type="text" id="location_name_box" name="query_location_name">
+        <input type="text" id="location_name_box" name="query_location_name" placeholder="Example: Regenstein Library">
       </div>
 
       <div>
@@ -49,19 +49,19 @@
         <select id="theme_id_box" name="query_theme_id">
           <% Theme.order({ :theme_date => :desc }).each do |a_theme| %>
             <option value="<%= a_theme.id %>">
-            <%= a_theme.title %>
+              <%= a_theme.title %>
             </option>
           <% end %>
         </select>
       </div>
 
       <button type="submit">
-        Create photo
+        Post photo
       </button>
     </form>
   <% else %>
     <p>
-      <a href="/users/sign_in">Sign in</a> to add a photo.
+      <a href="/users/sign_in">Sign in</a> to share a photo.
     </p>
   <% end %>
 </article>
@@ -69,73 +69,74 @@
 <hr>
 
 <h2>
-  Photo Gallery
+  Recent posts
 </h2>
 
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
-  <% @list_of_photos.each do |a_photo| %>
-    <article>
-      <% if a_photo.image_url.present? %>
-        <a href="/photos/<%= a_photo.id %>">
-          <img src="<%= a_photo.image_url %>" alt="<%= a_photo.caption %>" style="width: 100%; height: 220px; object-fit: cover; border-radius: 8px;">
-        </a>
-      <% end %>
+<% if @list_of_photos.any? %>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem;">
+    <% @list_of_photos.each do |a_photo| %>
+      <article>
+        <% if a_photo.image_url.present? %>
+          <a href="/photos/<%= a_photo.id %>">
+            <img src="<%= a_photo.image_url %>" alt="<%= a_photo.caption %>" style="width: 100%; height: 260px; object-fit: cover; border-radius: 10px;">
+          </a>
+        <% end %>
 
-      <h3>
-        <a href="/photos/<%= a_photo.id %>">
-          Photo #<%= a_photo.id %>
-        </a>
-      </h3>
+        <h3>
+          <a href="/photos/<%= a_photo.id %>">
+            <%= a_photo.caption %>
+          </a>
+        </h3>
 
-      <p>
-        <%= a_photo.caption %>
-      </p>
+        <% if a_photo.user.present? %>
+          <p>
+            Posted by
+            <a href="/users/<%= a_photo.user.id %>">
+              <% if a_photo.user.username.present? %>
+                <%= a_photo.user.username %>
+              <% else %>
+                <%= a_photo.user.email %>
+              <% end %>
+            </a>
+          </p>
+        <% end %>
 
-      <% if a_photo.user.present? %>
+        <% if a_photo.theme.present? %>
+          <p>
+            Theme:
+            <a href="/themes/<%= a_photo.theme.id %>">
+              <%= a_photo.theme.title %>
+            </a>
+          </p>
+        <% end %>
+
+        <% if a_photo.location_name.present? %>
+          <p>
+            Location:
+            <a href="https://www.google.com/maps/search/?api=1&query=<%= a_photo.location_name %>" target="_blank">
+              <%= a_photo.location_name %>
+            </a>
+          </p>
+        <% end %>
+
         <p>
-          Posted by
-          <a href="/users/<%= a_photo.user.id %>">
-            <% if a_photo.user.username.present? %>
-              <%= a_photo.user.username %>
-            <% else %>
-              <%= a_photo.user.email %>
-            <% end %>
+          👍 <%= a_photo.likes.count %>
+          |
+          💬 <%= a_photo.comments.count %>
+        </p>
+
+        <p>
+          <a href="/photos/<%= a_photo.id %>">
+            View details
           </a>
         </p>
-      <% end %>
-
-      <% if a_photo.theme.present? %>
-        <p>
-          Theme: <%= a_photo.theme.title %>
-        </p>
-      <% else %>
-        <p>
-          Theme: #<%= a_photo.theme_id %>
-        </p>
-      <% end %>
-
-      <% if a_photo.location_name.present? %>
-        <p>
-          Location:
-          <a href="https://www.google.com/maps/search/?api=1&query=<%= a_photo.location_name %>" target="_blank">
-            <%= a_photo.location_name %>
-          </a>
-        </p>
-      <% end %>
-
-      <p>
-        👍 <%= a_photo.likes.count %>
-        |
-        💬 <%= a_photo.comments.count %>
-      </p>
-
-      <p>
-        <a href="/photos/<%= a_photo.id %>">
-          View details
-        </a>
-      </p>
-    </article>
-  <% end %>
-</div>
+      </article>
+    <% end %>
+  </div>
+<% else %>
+  <p>
+    No photos yet. Be the first to post.
+  </p>
+<% end %>
 
 <hr>
