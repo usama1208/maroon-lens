@@ -1,4 +1,6 @@
 class LikesController < ApplicationController
+  before_action :authenticate_user!, only: [:create, :destroy]
+
   def index
     matching_likes = Like.all
 
@@ -19,7 +21,7 @@ class LikesController < ApplicationController
 
   def create
     the_like = Like.new
-    the_like.user_id = params.fetch("query_user_id")
+    the_like.user_id = current_user.id
     the_like.photo_id = params.fetch("query_photo_id")
 
     if the_like.valid?
@@ -34,7 +36,6 @@ class LikesController < ApplicationController
     the_id = params.fetch("path_id")
     the_like = Like.where({ :id => the_id }).at(0)
 
-    the_like.user_id = params.fetch("query_user_id")
     the_like.photo_id = params.fetch("query_photo_id")
 
     if the_like.valid?

@@ -19,14 +19,20 @@
       User
     </dt>
     <dd>
-      <%= @the_like.user_id %>
+      <% if @the_like.user.present? %>
+        <%= @the_like.user.email %>
+      <% else %>
+        Unknown user
+      <% end %>
     </dd>
 
     <dt>
       Photo
     </dt>
     <dd>
-      <%= @the_like.photo_id %>
+      <a href="/photos/<%= @the_like.photo_id %>">
+      Photo #<%= @the_like.photo_id %>
+      </a>
     </dd>
 
     <dt>
@@ -56,14 +62,6 @@
   </header>
 
   <form action="/modify_like/<%= @the_like.id %>"  method="post" >
-    <div>
-      <label for="user_id_box">
-        User
-      </label>
-
-      <input type="text" id="user_id_box" name="query_user_id" value="<%= @the_like.user_id %>">
-    </div>
-
     <div>
       <label for="photo_id_box">
         Photo
