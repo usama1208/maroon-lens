@@ -37,14 +37,6 @@
     </div>
 
     <div>
-      <label for="user_id_box">
-        User
-      </label>
-
-      <input type="text" id="user_id_box" name="query_user_id">
-    </div>
-
-    <div>
       <label for="theme_id_box">
         Theme
       </label>
@@ -67,6 +59,10 @@
         <a href="/photos/<%= a_photo.id %>">
           Photo #<%= a_photo.id %>
         </a>
+
+        <% if a_photo.user.present? %>
+          by <%= a_photo.user.email %>
+        <% end %>
       </li>
     <% end %>
   </ul>

@@ -1,4 +1,6 @@
 class PhotosController < ApplicationController
+  before_action :authenticate_user!, only: [:create, :update, :destroy]
+
   def index
     matching_photos = Photo.all
 
@@ -22,7 +24,7 @@ class PhotosController < ApplicationController
     the_photo.image_url = params.fetch("query_image_url")
     the_photo.caption = params.fetch("query_caption")
     the_photo.location_name = params.fetch("query_location_name")
-    the_photo.user_id = params.fetch("query_user_id")
+    the_photo.user_id = current_user.id
     the_photo.theme_id = params.fetch("query_theme_id")
 
     if the_photo.valid?
@@ -40,7 +42,6 @@ class PhotosController < ApplicationController
     the_photo.image_url = params.fetch("query_image_url")
     the_photo.caption = params.fetch("query_caption")
     the_photo.location_name = params.fetch("query_location_name")
-    the_photo.user_id = params.fetch("query_user_id")
     the_photo.theme_id = params.fetch("query_theme_id")
 
     if the_photo.valid?
