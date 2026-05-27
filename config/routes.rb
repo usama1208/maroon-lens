@@ -96,5 +96,9 @@ Rails.application.routes.draw do
   get("/users", { :controller => "users", :action => "index" })
   get("/users/:path_id", { :controller => "users", :action => "show" })
 
+  # My profile routes
+  get("/my_profile", { :controller => "users", :action => "edit_profile" })
+  post("/update_my_profile", { :controller => "users", :action => "update_profile" })
+
   devise_for :users
 end

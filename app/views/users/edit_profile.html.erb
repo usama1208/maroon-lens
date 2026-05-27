@@ -1,0 +1,41 @@
+<h1>
+  Edit my profile
+</h1>
+
+<form action="/update_my_profile" method="post">
+  <div>
+    <label for="username_box">
+      Username
+    </label>
+
+    <input type="text" id="username_box" name="query_username" value="<%= @the_user.username %>">
+  </div>
+
+  <div>
+    <label for="bio_box">
+      Bio
+    </label>
+
+    <textarea id="bio_box" name="query_bio"><%= @the_user.bio %></textarea>
+  </div>
+
+  <div>
+    <label for="profile_photo_url_box">
+      Profile photo URL
+    </label>
+
+    <input type="text" id="profile_photo_url_box" name="query_profile_photo_url" value="<%= @the_user.profile_photo_url %>">
+  </div>
+
+  <div>
+    <label for="instagram_username_box">
+      Instagram username
+    </label>
+
+    <input type="text" id="instagram_username_box" name="query_instagram_username" value="<%= @the_user.instagram_username %>">
+  </div>
+
+  <button type="submit">
+    Update profile
+  </button>
+</form>
