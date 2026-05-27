@@ -92,5 +92,9 @@ Rails.application.routes.draw do
   # Homepage
   get("/", { :controller => "photos", :action => "index" })
 
+  # User profile routes
+  get("/users", { :controller => "users", :action => "index" })
+  get("/users/:path_id", { :controller => "users", :action => "show" })
+
   devise_for :users
 end

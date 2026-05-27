@@ -1,28 +1,73 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "Rails 8 Template" %></title>
+    <title>Maroon Lens</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
+
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
-    <%= yield :head %>
-
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
-
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
   <body>
-    <%= yield %>
+    <main class="container">
+      <nav>
+        <ul>
+          <li>
+            <strong>
+              <a href="/">Maroon Lens</a>
+            </strong>
+          </li>
+        </ul>
+
+        <ul>
+          <li>
+            <a href="/photos">Gallery</a>
+          </li>
+
+          <li>
+            <a href="/themes">Themes</a>
+          </li>
+
+          <% if current_user.present? %>
+            <li>
+              Signed in as <%= current_user.email %>
+            </li>
+
+            <li>
+              <a href="/users/edit">Edit account</a>
+            </li>
+
+            <li>
+              <%= button_to "Sign out", destroy_user_session_path, method: :delete %>
+            </li>
+          <% else %>
+            <li>
+              <a href="/users/sign_in">Sign in</a>
+            </li>
+
+            <li>
+              <a href="/users/sign_up">Sign up</a>
+            </li>
+          <% end %>
+        </ul>
+      </nav>
+
+      <% if notice.present? %>
+        <p style="color: green;">
+          <%= notice %>
+        </p>
+      <% end %>
+
+      <% if alert.present? %>
+        <p style="color: red;">
+          <%= alert %>
+        </p>
+      <% end %>
+
+      <%= yield %>
+    </main>
   </body>
 </html>

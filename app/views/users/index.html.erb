@@ -1,0 +1,36 @@
+<h1>
+  Find users
+</h1>
+
+<form action="/users" method="get">
+  <div>
+    <label for="username_box">
+      Search by username
+    </label>
+
+    <input type="text" id="username_box" name="query_username" value="<%= params.fetch("query_username", "") %>">
+  </div>
+
+  <button type="submit">
+    Search
+  </button>
+</form>
+
+<hr>
+
+<ul>
+  <% @list_of_users.each do |a_user| %>
+    <li>
+      <a href="/users/<%= a_user.id %>">
+        <% if a_user.username.present? %>
+          <%= a_user.username %>
+        <% else %>
+          <%= a_user.email %>
+        <% end %>
+      </a>
+
+      —
+      <%= a_user.photos.count %> photos
+    </li>
+  <% end %>
+</ul>

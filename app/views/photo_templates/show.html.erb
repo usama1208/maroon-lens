@@ -83,7 +83,13 @@
     </dt>
     <dd>
       <% if @the_photo.user.present? %>
-        <%= @the_photo.user.email %>
+        <a href="/users/<%= @the_photo.user.id %>">
+          <% if @the_photo.user.username.present? %>
+            <%= @the_photo.user.username %>
+          <% else %>
+            <%= @the_photo.user.email %>
+          <% end %>
+        </a>
       <% else %>
         Unknown user
       <% end %>
@@ -195,11 +201,17 @@
 
           <p>
             <% if a_comment.user.present? %>
-              by <%= a_comment.user.email %>
+              by
+               <a href="/users/<%= a_comment.user.id %>">
+                 <% if a_comment.user.username.present? %>
+                  <%= a_comment.user.username %>
+                 <% else %>
+                  <%= a_comment.user.email %>
+                <% end %>
+               </a>
             <% else %>
               by Unknown user
             <% end %>
-
             —
             <%= time_ago_in_words(a_comment.created_at) %> ago
           </p>

@@ -3,9 +3,11 @@
 # Table name: users
 #
 #  id                     :bigint           not null, primary key
+#  bio                    :text
 #  email                  :string           default(""), not null
 #  encrypted_password     :string           default(""), not null
 #  instagram_username     :string
+#  profile_photo_url      :string
 #  remember_created_at    :datetime
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string

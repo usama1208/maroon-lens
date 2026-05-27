@@ -93,7 +93,14 @@
 
       <% if a_photo.user.present? %>
         <p>
-          Posted by <%= a_photo.user.email %>
+          Posted by
+          <a href="/users/<%= a_photo.user.id %>">
+            <% if a_photo.user.username.present? %>
+              <%= a_photo.user.username %>
+            <% else %>
+              <%= a_photo.user.email %>
+            <% end %>
+          </a>
         </p>
       <% end %>
 
