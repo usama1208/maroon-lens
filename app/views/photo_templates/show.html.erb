@@ -9,11 +9,13 @@
     </a>
   </div>
 
-  <div>
-    <a href="/delete_photo/<%= @the_photo.id %>">
-      Delete photo
-    </a>
-  </div>
+  <% if current_user.present? && @the_photo.user_id == current_user.id %>
+    <div>
+      <a href="/delete_photo/<%= @the_photo.id %>">
+        Delete photo
+      </a>
+    </div>
+  <% end %>
 
   <div>
     <strong>
@@ -124,65 +126,67 @@
 
 <hr>
 
-<article>
-  <header>
-    <h2>
-      Edit photo
-    </h2>
-  </header>
+<% if current_user.present? && @the_photo.user_id == current_user.id %>
+  <article>
+    <header>
+      <h2>
+        Edit photo
+      </h2>
+    </header>
 
-  <form action="/modify_photo/<%= @the_photo.id %>" method="post">
-    <div>
-      <label for="image_url_box">
-        Image url
-      </label>
+    <form action="/modify_photo/<%= @the_photo.id %>" method="post">
+      <div>
+        <label for="image_url_box">
+          Image url
+        </label>
 
-      <input type="text" id="image_url_box" name="query_image_url" value="<%= @the_photo.image_url %>">
-    </div>
+        <input type="text" id="image_url_box" name="query_image_url" value="<%= @the_photo.image_url %>">
+      </div>
 
-    <div>
-      <label for="caption_box">
-        Caption
-      </label>
+      <div>
+        <label for="caption_box">
+          Caption
+        </label>
 
-      <input type="text" id="caption_box" name="query_caption" value="<%= @the_photo.caption %>">
-    </div>
+        <input type="text" id="caption_box" name="query_caption" value="<%= @the_photo.caption %>">
+      </div>
 
-    <div>
-      <label for="location_name_box">
-        Location name
-      </label>
+      <div>
+        <label for="location_name_box">
+          Location name
+        </label>
 
-      <input type="text" id="location_name_box" name="query_location_name" value="<%= @the_photo.location_name %>">
-    </div>
+        <input type="text" id="location_name_box" name="query_location_name" value="<%= @the_photo.location_name %>">
+      </div>
 
-    <div>
-      <label for="theme_id_box">
-        Theme
-      </label>
+      <div>
+        <label for="theme_id_box">
+          Theme
+        </label>
 
-      <select id="theme_id_box" name="query_theme_id">
-        <% Theme.order({ :theme_date => :desc }).each do |a_theme| %>
-          <% if a_theme.id == @the_photo.theme_id %>
-            <option value="<%= a_theme.id %>" selected>
-              <%= a_theme.title %>
-            </option>
-          <% else %>
-            <option value="<%= a_theme.id %>">
-              <%= a_theme.title %>
-            </option>
+        <select id="theme_id_box" name="query_theme_id">
+          <% Theme.order({ :theme_date => :desc }).each do |a_theme| %>
+            <% if a_theme.id == @the_photo.theme_id %>
+              <option value="<%= a_theme.id %>" selected>
+                <%= a_theme.title %>
+              </option>
+            <% else %>
+              <option value="<%= a_theme.id %>">
+                <%= a_theme.title %>
+              </option>
+            <% end %>
           <% end %>
-        <% end %>
-      </select>
-    </div>
+        </select>
+      </div>
 
-    <button type="submit">
-      Update photo
-    </button>
-  </form>
-</article>
+      <button type="submit">
+        Update photo
+      </button>
+    </form>
+  </article>
 
-<hr>
+  <hr>
+<% end %>
 
 <article>
   <header>
@@ -202,16 +206,17 @@
           <p>
             <% if a_comment.user.present? %>
               by
-               <a href="/users/<%= a_comment.user.id %>">
-                 <% if a_comment.user.username.present? %>
+              <a href="/users/<%= a_comment.user.id %>">
+                <% if a_comment.user.username.present? %>
                   <%= a_comment.user.username %>
-                 <% else %>
+                <% else %>
                   <%= a_comment.user.email %>
                 <% end %>
-               </a>
+              </a>
             <% else %>
               by Unknown user
             <% end %>
+
             —
             <%= time_ago_in_words(a_comment.created_at) %> ago
           </p>

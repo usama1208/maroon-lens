@@ -39,6 +39,11 @@ class PhotosController < ApplicationController
     the_id = params.fetch("path_id")
     the_photo = Photo.where({ :id => the_id }).at(0)
 
+    if the_photo.user_id != current_user.id
+      redirect_to("/photos/#{the_photo.id}", { :alert => "You can only edit your own photos." })
+      return
+    end
+
     the_photo.image_url = params.fetch("query_image_url")
     the_photo.caption = params.fetch("query_caption")
     the_photo.location_name = params.fetch("query_location_name")
@@ -46,7 +51,7 @@ class PhotosController < ApplicationController
 
     if the_photo.valid?
       the_photo.save
-      redirect_to("/photos/#{the_photo.id}", { :notice => "Photo updated successfully." } )
+      redirect_to("/photos/#{the_photo.id}", { :notice => "Photo updated successfully." })
     else
       redirect_to("/photos/#{the_photo.id}", { :alert => the_photo.errors.full_messages.to_sentence })
     end
@@ -56,8 +61,13 @@ class PhotosController < ApplicationController
     the_id = params.fetch("path_id")
     the_photo = Photo.where({ :id => the_id }).at(0)
 
+    if the_photo.user_id != current_user.id
+      redirect_to("/photos/#{the_photo.id}", { :alert => "You can only delete your own photos." })
+      return
+    end
+
     the_photo.destroy
 
-    redirect_to("/photos", { :notice => "Photo deleted successfully." } )
+    redirect_to("/photos", { :notice => "Photo deleted successfully." })
   end
 end
