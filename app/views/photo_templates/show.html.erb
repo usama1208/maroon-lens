@@ -222,13 +222,15 @@
     </p>
   <% end %>
 
-  <% if @the_photo.ai_suggestions.any? %>
+  <% photo_suggestions = AiSuggestion.where({ :photo_id => @the_photo.id }).order({ :created_at => :desc }) %>
+
+  <% if photo_suggestions.any? %>
     <h3>
       Suggestions for this photo
     </h3>
 
     <ul>
-      <% @the_photo.ai_suggestions.order({ :created_at => :desc }).each do |a_suggestion| %>
+      <% photo_suggestions.each do |a_suggestion| %>
         <li>
           <p>
             <strong>
@@ -242,6 +244,19 @@
             <%= a_suggestion.response %>
           </p>
 
+          <% if a_suggestion.user.present? %>
+            <p>
+              Requested by
+              <a href="/users/<%= a_suggestion.user.id %>">
+                <% if a_suggestion.user.username.present? %>
+                  <%= a_suggestion.user.username %>
+                <% else %>
+                  <%= a_suggestion.user.email %>
+                <% end %>
+              </a>
+            </p>
+          <% end %>
+
           <% if current_user.present? && a_suggestion.user_id == current_user.id %>
             <p>
               <a href="/delete_ai_suggestion/<%= a_suggestion.id %>">
@@ -254,7 +269,7 @@
     </ul>
   <% else %>
     <p>
-      No AI suggestions yet.
+      No AI suggestions yet for this photo.
     </p>
   <% end %>
 </article>

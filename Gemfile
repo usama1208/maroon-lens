@@ -54,3 +54,5 @@ group :test do
 end
 
 gem "devise", "~> 4.9"
+
+gem "ai-chat", "~> 0.6.1"
