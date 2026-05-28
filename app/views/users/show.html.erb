@@ -1,118 +1,106 @@
-<h1>
-  User profile
-</h1>
+<p>
+  <a href="/users">
+    ← Back to users
+  </a>
+</p>
 
-<article>
-  <div style="display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;">
-    <div>
-      <% if @the_user.profile_photo_url.present? %>
-        <img src="<%= @the_user.profile_photo_url %>" alt="<%= @the_user.username %>" style="width: 160px; height: 160px; object-fit: cover; border-radius: 50%;">
-      <% else %>
-        <div style="width: 160px; height: 160px; border-radius: 50%; background-color: #eeeeee; display: flex; align-items: center; justify-content: center;">
-          No photo
-        </div>
-      <% end %>
-    </div>
-
-    <div>
-      <h2>
-        <% if @the_user.username.present? %>
-          <%= @the_user.username %>
+<section style="max-width: 900px; margin: 0 auto;">
+  <article>
+    <div style="display: flex; align-items: center; gap: 2rem; flex-wrap: wrap;">
+      <div>
+        <% if @the_user.profile_photo_url.present? %>
+          <img src="<%= @the_user.profile_photo_url %>" alt="<%= @the_user.username %>" style="width: 160px; height: 160px; object-fit: cover; border-radius: 50%;">
         <% else %>
-          <%= @the_user.email %>
+          <div style="width: 160px; height: 160px; border-radius: 50%; background-color: #eeeeee; display: flex; align-items: center; justify-content: center; font-size: 3rem;">
+            👤
+          </div>
         <% end %>
-      </h2>
+      </div>
 
-      <% if @the_user.bio.present? %>
-        <p>
-          <%= @the_user.bio %>
-        </p>
-      <% else %>
-        <p>
-          No bio yet.
-        </p>
-      <% end %>
+      <div style="flex: 1;">
+        <h1>
+          <% if @the_user.username.present? %>
+            <%= @the_user.username %>
+          <% else %>
+            <%= @the_user.email %>
+          <% end %>
+        </h1>
 
-      <% if @the_user.instagram_username.present? %>
         <p>
-          <a href="https://www.instagram.com/<%= @the_user.instagram_username %>" target="_blank">
-            Instagram
-          </a>
+          <strong>
+            <%= @the_user.photos.count %>
+          </strong>
+          posts
         </p>
-      <% end %>
 
-      <p>
-        <strong>Total photos:</strong>
-        <%= @the_user.photos.count %>
-      </p>
+        <% if @the_user.bio.present? %>
+          <p>
+            <%= @the_user.bio %>
+          </p>
+        <% else %>
+          <p>
+            No bio yet.
+          </p>
+        <% end %>
 
-      <% if current_user.present? && current_user.id == @the_user.id %>
-        <p>
-          <a href="/my_profile">
-            Edit my profile
-          </a>
-        </p>
+        <% if @the_user.instagram_username.present? %>
+          <p>
+            <a href="https://www.instagram.com/<%= @the_user.instagram_username %>" target="_blank">
+              📸 Instagram
+            </a>
+          </p>
+        <% end %>
+
+        <% if current_user.present? && current_user.id == @the_user.id %>
+          <p>
+            <a href="/my_profile">
+              Edit my profile
+            </a>
+          </p>
+        <% end %>
+      </div>
+    </div>
+  </article>
+
+  <hr>
+
+  <h2 style="text-align: center;">
+    Posts
+  </h2>
+
+  <% if @the_user.photos.any? %>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem;">
+      <% @the_user.photos.order({ :created_at => :desc }).each do |a_photo| %>
+        <a href="/photos/<%= a_photo.id %>" style="text-decoration: none;">
+          <div style="position: relative;">
+            <% if a_photo.image_url.present? %>
+              <img src="<%= a_photo.image_url %>" alt="<%= a_photo.caption %>" style="width: 100%; height: 240px; object-fit: cover; display: block; border-radius: 8px;">
+            <% else %>
+              <div style="width: 100%; height: 240px; background-color: #eeeeee; display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+                No image
+              </div>
+            <% end %>
+
+            <div style="margin-top: 0.5rem;">
+              <p style="margin-bottom: 0.25rem;">
+                <strong>
+                  <%= a_photo.caption %>
+                </strong>
+              </p>
+
+              <p>
+                👍 <%= a_photo.likes.count %>
+                |
+                💬 <%= a_photo.comments.count %>
+              </p>
+            </div>
+          </div>
+        </a>
       <% end %>
     </div>
-  </div>
-</article>
-
-<hr>
-
-<h2>
-  Photos by this user
-</h2>
-
-<% if @the_user.photos.any? %>
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
-    <% @the_user.photos.order({ :created_at => :desc }).each do |a_photo| %>
-      <article>
-        <% if a_photo.image_url.present? %>
-          <a href="/photos/<%= a_photo.id %>">
-            <img src="<%= a_photo.image_url %>" alt="<%= a_photo.caption %>" style="width: 100%; height: 220px; object-fit: cover; border-radius: 8px;">
-          </a>
-        <% end %>
-
-        <h3>
-          <a href="/photos/<%= a_photo.id %>">
-            <%= a_photo.caption %>
-          </a>
-        </h3>
-
-        <% if a_photo.theme.present? %>
-          <p>
-            Theme:
-            <a href="/themes/<%= a_photo.theme.id %>">
-              <%= a_photo.theme.title %>
-            </a>
-          </p>
-        <% end %>
-
-        <% if a_photo.location_name.present? %>
-          <p>
-            Location:
-            <a href="https://www.google.com/maps/search/?api=1&query=<%= a_photo.location_name %>" target="_blank">
-              <%= a_photo.location_name %>
-            </a>
-          </p>
-        <% end %>
-
-        <p>
-          👍 <%= a_photo.likes.count %>
-          |
-          💬 <%= a_photo.comments.count %>
-        </p>
-
-        <p>
-          <a href="/photos/<%= a_photo.id %>">
-            View details
-          </a>
-        </p>
-      </article>
-    <% end %>
-  </div>
-<% else %>
-  <p>
-    This user has not posted any photos yet.
-  </p>
-<% end %>
+  <% else %>
+    <p style="text-align: center;">
+      This user has not posted any photos yet.
+    </p>
+  <% end %>
+</section>

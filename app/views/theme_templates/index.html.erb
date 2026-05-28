@@ -1,14 +1,14 @@
-<h1>
+<h1 style="text-align: center;">
   Themes
 </h1>
 
-<p>
-  Browse photo prompts and see submissions under each theme.
+<p style="text-align: center;">
+  Browse photo prompts and explore submissions by theme.
 </p>
 
 <hr>
 
-<article>
+<article style="max-width: 640px; margin: 0 auto 2rem auto;">
   <header>
     <h2>
       Add a new theme
@@ -21,7 +21,7 @@
         Title
       </label>
 
-      <input type="text" id="title_box" name="query_title">
+      <input type="text" id="title_box" name="query_title" placeholder="Example: Campus Animals">
     </div>
 
     <div>
@@ -29,7 +29,7 @@
         Description
       </label>
 
-      <textarea id="description_box" name="query_description"></textarea>
+      <textarea id="description_box" name="query_description" placeholder="Describe the photo prompt"></textarea>
     </div>
 
     <div>
@@ -45,7 +45,7 @@
         Category
       </label>
 
-      <input type="text" id="category_box" name="query_category">
+      <input type="text" id="category_box" name="query_category" placeholder="Example: Nature">
     </div>
 
     <button type="submit">
@@ -56,43 +56,49 @@
 
 <hr>
 
-<h2>
-  All themes
+<h2 style="text-align: center;">
+  Explore themes
 </h2>
 
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
-  <% @list_of_themes.each do |a_theme| %>
-    <article>
-      <h3>
-        <a href="/themes/<%= a_theme.id %>">
-          <%= a_theme.title %>
-        </a>
-      </h3>
+<% if @list_of_themes.any? %>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem;">
+    <% @list_of_themes.each do |a_theme| %>
+      <article>
+        <h3>
+          <a href="/themes/<%= a_theme.id %>">
+            <%= a_theme.title %>
+          </a>
+        </h3>
 
-      <p>
-        <%= a_theme.description %>
-      </p>
+        <p>
+          <%= a_theme.description %>
+        </p>
 
-      <p>
-        <strong>Date:</strong>
-        <%= a_theme.theme_date %>
-      </p>
+        <p>
+          <strong>Category:</strong>
+          <%= a_theme.category %>
+        </p>
 
-      <p>
-        <strong>Category:</strong>
-        <%= a_theme.category %>
-      </p>
+        <p>
+          <strong>Date:</strong>
+          <%= a_theme.theme_date %>
+        </p>
 
-      <p>
-        <strong>Photos:</strong>
-        <%= a_theme.photos.count %>
-      </p>
+        <p>
+          <strong>Photos:</strong>
+          <%= a_theme.photos.count %>
+        </p>
 
-      <p>
-        <a href="/themes/<%= a_theme.id %>">
-          View theme gallery
-        </a>
-      </p>
-    </article>
-  <% end %>
-</div>
+        <p>
+          <a href="/themes/<%= a_theme.id %>">
+            View gallery →
+          </a>
+        </p>
+      </article>
+    <% end %>
+  </div>
+<% else %>
+  <p style="text-align: center;">
+    No themes yet.
+  </p>
+<% end %>

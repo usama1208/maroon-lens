@@ -1,7 +1,12 @@
 class UsersController < ApplicationController
-  before_action :authenticate_user!, only: [:edit_profile, :update_profile]
+  before_action :authenticate_user!, only: [:index, :edit_profile, :update_profile]
 
   def index
+    if admin_user? == false
+      redirect_to("/", { :alert => "Only admins can view the users directory." })
+      return
+    end
+
     if params.fetch("query_username", "").present?
       search_term = params.fetch("query_username")
 

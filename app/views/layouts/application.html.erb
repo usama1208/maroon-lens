@@ -9,66 +9,128 @@
 
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+
+    <style>
+      body {
+        background-color: #fafafa;
+      }
+
+      .app-shell {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 1rem;
+      }
+
+      .top-nav {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background-color: #ffffff;
+        border-bottom: 1px solid #e5e5e5;
+        margin-bottom: 1.5rem;
+      }
+
+      .top-nav-inner {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0.75rem 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .brand-link {
+        font-weight: 800;
+        font-size: 1.25rem;
+        color: #800000;
+        text-decoration: none;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .nav-links a {
+        text-decoration: none;
+      }
+
+      .nav-user {
+        color: #555555;
+        font-size: 0.9rem;
+      }
+
+      .notice-message {
+        background-color: #e7f7ec;
+        border: 1px solid #b7e3c5;
+        color: #17612b;
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+      }
+
+      .alert-message {
+        background-color: #fdeaea;
+        border: 1px solid #f3b6b6;
+        color: #8a1f1f;
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+      }
+
+      .button_to button {
+        margin: 0;
+      }
+    </style>
   </head>
 
   <body>
-    <main class="container">
-      <nav>
-        <ul>
-          <li>
-            <strong>
-              <a href="/">Maroon Lens</a>
-            </strong>
-          </li>
-        </ul>
+    <nav class="top-nav">
+      <div class="top-nav-inner">
+        <div>
+          <a class="brand-link" href="/">
+            Maroon Lens
+          </a>
+        </div>
 
-        <ul>
-          <li>
-            <a href="/photos">Gallery</a>
-          </li>
-
-          <li>
-            <a href="/themes">Themes</a>
-          </li>
-
-          <li>
+        <div class="nav-links">
+          <a href="/photos">Feed</a>
+          <a href="/themes">Themes</a>
+          <% if admin_user? %>
             <a href="/users">Users</a>
-          </li>
+          <% end %>
 
           <% if current_user.present? %>
-            <li>
-              Signed in as <%= current_user.email %>
-            </li>
+            <a href="/my_profile">My profile</a>
 
-            <li>
-              <a href="/my_profile">My profile</a>
-            </li>
+            <span class="nav-user">
+              <%= current_user.email %>
+            </span>
 
-            <li>
-              <%= button_to "Sign out", destroy_user_session_path, method: :delete %>
-            </li>
+            <%= button_to "Sign out", destroy_user_session_path, method: :delete %>
           <% else %>
-            <li>
-              <a href="/users/sign_in">Sign in</a>
-            </li>
-
-            <li>
-              <a href="/users/sign_up">Sign up</a>
-            </li>
+            <a href="/users/sign_in">Sign in</a>
+            <a href="/users/sign_up">Sign up</a>
           <% end %>
-        </ul>
-      </nav>
+        </div>
+      </div>
+    </nav>
 
+    <main class="app-shell">
       <% if notice.present? %>
-        <p style="color: green;">
+        <div class="notice-message">
           <%= notice %>
-        </p>
+        </div>
       <% end %>
 
       <% if alert.present? %>
-        <p style="color: red;">
+        <div class="alert-message">
           <%= alert %>
-        </p>
+        </div>
       <% end %>
 
       <%= yield %>

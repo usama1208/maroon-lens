@@ -1,153 +1,133 @@
-<h1>
-  <%= @the_theme.title %>
-</h1>
+<p>
+  <a href="/themes">
+    ← Back to themes
+  </a>
+</p>
 
-<article>
+<section style="text-align: center; margin-bottom: 2rem;">
+  <h1>
+    <%= @the_theme.title %>
+  </h1>
+
   <p>
-    <strong>Description:</strong>
     <%= @the_theme.description %>
-  </p>
-
-  <p>
-    <strong>Date:</strong>
-    <%= @the_theme.theme_date %>
   </p>
 
   <p>
     <strong>Category:</strong>
     <%= @the_theme.category %>
-  </p>
-
-  <p>
-    <strong>Total photos:</strong>
+    |
+    <strong>Date:</strong>
+    <%= @the_theme.theme_date %>
+    |
+    <strong>Photos:</strong>
     <%= @the_theme.photos.count %>
   </p>
-
-  <p>
-    <a href="/themes">
-      Back to all themes
-    </a>
-  </p>
-</article>
+</section>
 
 <hr>
 
-<h2>
-  Photos for this theme
+<h2 style="text-align: center;">
+  Gallery
 </h2>
 
 <% if @the_theme.photos.any? %>
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem;">
     <% @the_theme.photos.order({ :created_at => :desc }).each do |a_photo| %>
-      <article>
+      <article style="padding: 0; overflow: hidden;">
         <% if a_photo.image_url.present? %>
           <a href="/photos/<%= a_photo.id %>">
-            <img src="<%= a_photo.image_url %>" alt="<%= a_photo.caption %>" style="width: 100%; height: 220px; object-fit: cover; border-radius: 8px;">
+            <img src="<%= a_photo.image_url %>" alt="<%= a_photo.caption %>" style="width: 100%; height: 240px; object-fit: cover; display: block;">
           </a>
         <% end %>
 
-        <h3>
-          <a href="/photos/<%= a_photo.id %>">
-            Photo #<%= a_photo.id %>
-          </a>
-        </h3>
-
-        <p>
-          <%= a_photo.caption %>
-        </p>
-
-        <% if a_photo.user.present? %>
+        <div style="padding: 0.75rem;">
           <p>
-            Posted by
-            <a href="/users/<%= a_photo.user.id %>">
-              <% if a_photo.user.username.present? %>
-                <%= a_photo.user.username %>
-              <% else %>
-                <%= a_photo.user.email %>
-              <% end %>
-            </a>
+            <strong>
+              <%= a_photo.caption %>
+            </strong>
           </p>
-        <% end %>
 
-        <% if a_photo.location_name.present? %>
+          <% if a_photo.user.present? %>
+            <p>
+              by
+              <a href="/users/<%= a_photo.user.id %>">
+                <% if a_photo.user.username.present? %>
+                  <%= a_photo.user.username %>
+                <% else %>
+                  <%= a_photo.user.email %>
+                <% end %>
+              </a>
+            </p>
+          <% end %>
+
           <p>
-            Location:
-            <a href="https://www.google.com/maps/search/?api=1&query=<%= a_photo.location_name %>" target="_blank">
-              <%= a_photo.location_name %>
-            </a>
+            👍 <%= a_photo.likes.count %>
+            |
+            💬 <%= a_photo.comments.count %>
           </p>
-        <% end %>
-
-        <p>
-          👍 <%= a_photo.likes.count %>
-          |
-          💬 <%= a_photo.comments.count %>
-        </p>
-
-        <p>
-          <a href="/photos/<%= a_photo.id %>">
-            View details
-          </a>
-        </p>
+        </div>
       </article>
     <% end %>
   </div>
 <% else %>
-  <p>
+  <p style="text-align: center;">
     No photos have been submitted for this theme yet.
   </p>
 <% end %>
 
 <hr>
 
-<article>
-  <header>
-    <h2>
-      Edit theme
-    </h2>
-  </header>
+<% if current_user.present? %>
+  <article style="max-width: 640px; margin: 0 auto;">
+    <header>
+      <h2>
+        Edit theme
+      </h2>
+    </header>
 
-  <form action="/modify_theme/<%= @the_theme.id %>" method="post">
-    <div>
-      <label for="title_box">
-        Title
-      </label>
+    <form action="/modify_theme/<%= @the_theme.id %>" method="post">
+      <div>
+        <label for="title_box">
+          Title
+        </label>
 
-      <input type="text" id="title_box" name="query_title" value="<%= @the_theme.title %>">
-    </div>
+        <input type="text" id="title_box" name="query_title" value="<%= @the_theme.title %>">
+      </div>
 
-    <div>
-      <label for="description_box">
-        Description
-      </label>
+      <div>
+        <label for="description_box">
+          Description
+        </label>
 
-      <textarea id="description_box" name="query_description"><%= @the_theme.description %></textarea>
-    </div>
+        <textarea id="description_box" name="query_description"><%= @the_theme.description %></textarea>
+      </div>
 
-    <div>
-      <label for="theme_date_box">
-        Theme date
-      </label>
+      <div>
+        <label for="theme_date_box">
+          Theme date
+        </label>
 
-      <input type="date" id="theme_date_box" name="query_theme_date" value="<%= @the_theme.theme_date %>">
-    </div>
+        <input type="date" id="theme_date_box" name="query_theme_date" value="<%= @the_theme.theme_date %>">
+      </div>
 
-    <div>
-      <label for="category_box">
-        Category
-      </label>
+      <div>
+        <label for="category_box">
+          Category
+        </label>
 
-      <input type="text" id="category_box" name="query_category" value="<%= @the_theme.category %>">
-    </div>
+        <input type="text" id="category_box" name="query_category" value="<%= @the_theme.category %>">
+      </div>
 
-    <button type="submit">
-      Update theme
-    </button>
-  </form>
-</article>
+      <button type="submit">
+        Update theme
+      </button>
+    </form>
 
-<p>
-  <a href="/delete_theme/<%= @the_theme.id %>">
-    Delete theme
-  </a>
-</p>
+    <p>
+      <a href="/delete_theme/<%= @the_theme.id %>">
+        Delete theme
+      </a>
+    </p>
+  </article>
+<% end %>
