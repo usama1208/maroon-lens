@@ -12,4 +12,8 @@
 #
 class Theme < ApplicationRecord
   has_many :photos, class_name: "Photo", foreign_key: "theme_id", dependent: :destroy
+
+  validates :title, presence: true
+  validates :description, presence: true
+  validates :theme_date, presence: true
 end

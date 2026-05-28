@@ -14,4 +14,8 @@
 class AiSuggestion < ApplicationRecord
   belongs_to :user, required: true, class_name: "User", foreign_key: "user_id"
   belongs_to :photo, required: true, class_name: "Photo", foreign_key: "photo_id"
+
+  validates :suggestion_type, presence: true
+  validates :tone, presence: true
+  validates :response, presence: true
 end

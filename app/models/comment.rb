@@ -12,4 +12,6 @@
 class Comment < ApplicationRecord
   belongs_to :user, required: true, class_name: "User", foreign_key: "user_id"
   belongs_to :photo, required: true, class_name: "Photo", foreign_key: "photo_id"
+
+  validates :body, presence: true
 end
