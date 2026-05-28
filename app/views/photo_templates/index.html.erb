@@ -16,13 +16,21 @@
   </header>
 
   <% if current_user.present? %>
-    <form action="/insert_photo" method="post">
+    <form action="/insert_photo" method="post" enctype="multipart/form-data">
       <div>
-        <label for="image_url_box">
-          Image URL
+        <label for="image_file_box">
+          Upload photo from device
         </label>
 
-        <input type="text" id="image_url_box" name="query_image_url" placeholder="Paste an image URL">
+        <input type="file" id="image_file_box" name="query_image_file" accept="image/*">
+      </div>
+
+      <div>
+        <label for="image_url_box">
+          Or paste an image URL
+        </label>
+
+        <input type="text" id="image_url_box" name="query_image_url" placeholder="Optional backup image URL">
       </div>
 
       <div>
@@ -31,6 +39,10 @@
         </label>
 
         <input type="text" id="caption_box" name="query_caption" placeholder="Write a short caption">
+
+        <small>
+          Tip: After posting, you can use private AI tools on your photo page to generate caption ideas or get feedback.
+        </small>
       </div>
 
       <div>

@@ -21,7 +21,14 @@ class PhotosController < ApplicationController
 
   def create
     the_photo = Photo.new
-    the_photo.image_url = params.fetch("query_image_url")
+
+    if params.fetch("query_image_file", nil).present?
+      uploaded_image = Cloudinary::Uploader.upload(params.fetch("query_image_file").tempfile)
+      the_photo.image_url = uploaded_image.fetch("secure_url")
+    else
+      the_photo.image_url = params.fetch("query_image_url", "")
+    end
+
     the_photo.caption = params.fetch("query_caption")
     the_photo.location_name = params.fetch("query_location_name")
     the_photo.user_id = current_user.id
@@ -44,7 +51,13 @@ class PhotosController < ApplicationController
       return
     end
 
-    the_photo.image_url = params.fetch("query_image_url")
+    if params.fetch("query_image_file", nil).present?
+      uploaded_image = Cloudinary::Uploader.upload(params.fetch("query_image_file").tempfile)
+      the_photo.image_url = uploaded_image.fetch("secure_url")
+    elsif params.fetch("query_image_url", "").present?
+      the_photo.image_url = params.fetch("query_image_url")
+    end
+
     the_photo.caption = params.fetch("query_caption")
     the_photo.location_name = params.fetch("query_location_name")
     the_photo.theme_id = params.fetch("query_theme_id")

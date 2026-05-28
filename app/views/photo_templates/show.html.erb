@@ -1,356 +1,343 @@
-<h1>
-  Photo details
-</h1>
-
-<article>
+<section style="max-width: 760px; margin: 0 auto;">
   <p>
     <a href="/photos">
       ← Back to feed
     </a>
   </p>
 
-  <% if @the_photo.image_url.present? %>
-    <img src="<%= @the_photo.image_url %>" alt="<%= @the_photo.caption %>" style="width: 100%; max-width: 800px; height: auto; border-radius: 12px;">
-  <% else %>
-    <p>
-      No image provided.
-    </p>
-  <% end %>
-
-  <h2>
-    <%= @the_photo.caption %>
-  </h2>
-
-  <p>
-    Posted by
-    <% if @the_photo.user.present? %>
-      <a href="/users/<%= @the_photo.user.id %>">
-        <% if @the_photo.user.username.present? %>
-          <%= @the_photo.user.username %>
-        <% else %>
-          <%= @the_photo.user.email %>
-        <% end %>
-      </a>
+  <article style="padding: 0; overflow: hidden;">
+    <% if @the_photo.image_url.present? %>
+      <img src="<%= @the_photo.image_url %>" alt="<%= @the_photo.caption %>" style="width: 100%; max-height: 820px; object-fit: cover; display: block;">
     <% else %>
-      Unknown user
+      <div style="height: 400px; display: flex; align-items: center; justify-content: center; background-color: #eeeeee;">
+        No image provided.
+      </div>
     <% end %>
-  </p>
 
-  <% if @the_photo.theme.present? %>
-    <p>
-      Theme:
-      <a href="/themes/<%= @the_photo.theme.id %>">
-        <%= @the_photo.theme.title %>
-      </a>
-    </p>
-  <% end %>
-
-  <% if @the_photo.location_name.present? %>
-    <p>
-      Location:
-      <a href="https://www.google.com/maps/search/?api=1&query=<%= @the_photo.location_name %>" target="_blank">
-        <%= @the_photo.location_name %>
-      </a>
-    </p>
-  <% end %>
-
-  <p>
-    Posted <%= time_ago_in_words(@the_photo.created_at) %> ago
-  </p>
-
-  <p>
-    <strong>
-      👍 <%= @the_photo.likes.count %>
-    </strong>
-    |
-    <strong>
-      💬 <%= @the_photo.comments.count %>
-    </strong>
-  </p>
-
-  <% if current_user.present? %>
-    <% existing_like = Like.where({ :user_id => current_user.id, :photo_id => @the_photo.id }).at(0) %>
-
-    <% if existing_like.present? %>
+    <div style="padding: 1rem;">
       <p>
-        <a href="/delete_like/<%= existing_like.id %>">
-          Unlike this photo
-        </a>
+        <strong>
+          👍 <%= @the_photo.likes.count %>
+        </strong>
+        &nbsp;
+        <strong>
+          💬 <%= @the_photo.comments.count %>
+        </strong>
       </p>
-    <% else %>
-      <form action="/insert_like" method="post">
-        <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
 
-        <button type="submit">
-          Like this photo
-        </button>
-      </form>
-    <% end %>
-  <% else %>
-    <p>
-      <a href="/users/sign_in">Sign in</a> to like this photo.
-    </p>
-  <% end %>
-
-  <% if current_user.present? && @the_photo.user_id == current_user.id %>
-    <p>
-      <a href="/delete_photo/<%= @the_photo.id %>">
-        Delete photo
-      </a>
-    </p>
-  <% end %>
-</article>
-
-<hr>
-
-<article>
-  <header>
-    <h2>
-      Comments
-    </h2>
-  </header>
-
-  <% if @the_photo.comments.any? %>
-    <ul>
-      <% @the_photo.comments.order({ :created_at => :desc }).each do |a_comment| %>
-        <li>
-          <p>
-            <%= a_comment.body %>
-          </p>
-
-          <p>
-            <% if a_comment.user.present? %>
-              by
-              <a href="/users/<%= a_comment.user.id %>">
-                <% if a_comment.user.username.present? %>
-                  <%= a_comment.user.username %>
-                <% else %>
-                  <%= a_comment.user.email %>
-                <% end %>
-              </a>
-            <% else %>
-              by Unknown user
-            <% end %>
-
-            —
-            <%= time_ago_in_words(a_comment.created_at) %> ago
-          </p>
-
-          <% if current_user.present? && a_comment.user_id == current_user.id %>
-            <p>
-              <a href="/delete_comment/<%= a_comment.id %>">
-                Delete comment
-              </a>
-            </p>
-          <% end %>
-        </li>
-      <% end %>
-    </ul>
-  <% else %>
-    <p>
-      No comments yet.
-    </p>
-  <% end %>
-
-  <% if current_user.present? %>
-    <form action="/insert_comment" method="post">
-      <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
-
-      <div>
-        <label for="body_box">
-          Add a comment
-        </label>
-
-        <input type="text" id="body_box" name="query_body" placeholder="Write a comment">
-      </div>
-
-      <button type="submit">
-        Add comment
-      </button>
-    </form>
-  <% else %>
-    <p>
-      <a href="/users/sign_in">Sign in</a> to comment.
-    </p>
-  <% end %>
-</article>
-
-<hr>
-
-<article>
-  <header>
-    <h2>
-      AI helper
-    </h2>
-  </header>
-
-  <% if current_user.present? %>
-    <h3>
-      Generate caption ideas
-    </h3>
-
-    <form action="/insert_ai_suggestion" method="post">
-      <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
-      <input type="hidden" name="query_suggestion_type" value="caption">
-
-      <div>
-        <label for="caption_tone_box">
-          Caption tone
-        </label>
-
-        <select id="caption_tone_box" name="query_tone">
-          <option value="warm">Warm</option>
-          <option value="funny">Funny</option>
-          <option value="academic">Academic</option>
-          <option value="dramatic">Dramatic</option>
-        </select>
-      </div>
-
-      <button type="submit">
-        Generate caption ideas
-      </button>
-    </form>
-
-    <hr>
-
-    <h3>
-      Get photo feedback
-    </h3>
-
-    <p>
-      Get crisp, practical feedback for the photographer.
-    </p>
-
-    <form action="/insert_ai_suggestion" method="post">
-      <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
-      <input type="hidden" name="query_suggestion_type" value="feedback">
-      <input type="hidden" name="query_tone" value="neutral">
-
-      <button type="submit">
-        Get photo feedback
-      </button>
-    </form>
-  <% else %>
-    <p>
-      <a href="/users/sign_in">Sign in</a> to use the AI helper.
-    </p>
-  <% end %>
-
-  <% photo_suggestions = AiSuggestion.where({ :photo_id => @the_photo.id }).order({ :created_at => :desc }) %>
-
-  <% if photo_suggestions.any? %>
-    <h3>
-      Suggestions for this photo
-    </h3>
-
-    <ul>
-      <% photo_suggestions.each do |a_suggestion| %>
-        <li>
-          <p>
-            <strong>
-              <%= a_suggestion.suggestion_type.capitalize %>
-
-              <% if a_suggestion.suggestion_type == "caption" %>
-                —
-                <%= a_suggestion.tone.capitalize %>
-              <% end %>
-            </strong>
-          </p>
-
-          <p>
-            <%= a_suggestion.response %>
-          </p>
-
-          <% if a_suggestion.user.present? %>
-            <p>
-              Requested by
-              <a href="/users/<%= a_suggestion.user.id %>">
-                <% if a_suggestion.user.username.present? %>
-                  <%= a_suggestion.user.username %>
-                <% else %>
-                  <%= a_suggestion.user.email %>
-                <% end %>
-              </a>
-            </p>
-          <% end %>
-
-          <% if current_user.present? && a_suggestion.user_id == current_user.id %>
-            <p>
-              <a href="/delete_ai_suggestion/<%= a_suggestion.id %>">
-                Delete suggestion
-              </a>
-            </p>
-          <% end %>
-        </li>
-      <% end %>
-    </ul>
-  <% else %>
-    <p>
-      No AI suggestions yet for this photo.
-    </p>
-  <% end %>
-</article>
-
-<hr>
-
-<% if current_user.present? && @the_photo.user_id == current_user.id %>
-  <article>
-    <header>
       <h2>
-        Edit photo
+        <%= @the_photo.caption %>
       </h2>
-    </header>
 
-    <form action="/modify_photo/<%= @the_photo.id %>" method="post">
-      <div>
-        <label for="image_url_box">
-          Image URL
-        </label>
-
-        <input type="text" id="image_url_box" name="query_image_url" value="<%= @the_photo.image_url %>">
-      </div>
-
-      <div>
-        <label for="caption_box">
-          Caption
-        </label>
-
-        <input type="text" id="caption_box" name="query_caption" value="<%= @the_photo.caption %>">
-      </div>
-
-      <div>
-        <label for="location_name_box">
-          Location name
-        </label>
-
-        <input type="text" id="location_name_box" name="query_location_name" value="<%= @the_photo.location_name %>">
-      </div>
-
-      <div>
-        <label for="theme_id_box">
-          Theme
-        </label>
-
-        <select id="theme_id_box" name="query_theme_id">
-          <% Theme.order({ :theme_date => :desc }).each do |a_theme| %>
-            <% if a_theme.id == @the_photo.theme_id %>
-              <option value="<%= a_theme.id %>" selected>
-                <%= a_theme.title %>
-              </option>
+      <p>
+        Posted by
+        <% if @the_photo.user.present? %>
+          <a href="/users/<%= @the_photo.user.id %>">
+            <% if @the_photo.user.username.present? %>
+              <%= @the_photo.user.username %>
             <% else %>
-              <option value="<%= a_theme.id %>">
-                <%= a_theme.title %>
-              </option>
+              <%= @the_photo.user.email %>
             <% end %>
-          <% end %>
-        </select>
-      </div>
+          </a>
+        <% else %>
+          Unknown user
+        <% end %>
+      </p>
 
-      <button type="submit">
-        Update photo
-      </button>
-    </form>
+      <% if @the_photo.theme.present? %>
+        <p>
+          Theme:
+          <a href="/themes/<%= @the_photo.theme.id %>">
+            <%= @the_photo.theme.title %>
+          </a>
+        </p>
+      <% end %>
+
+      <% if @the_photo.location_name.present? %>
+        <p>
+          Location:
+          <a href="https://www.google.com/maps/search/?api=1&query=<%= @the_photo.location_name %>" target="_blank">
+            <%= @the_photo.location_name %>
+          </a>
+        </p>
+      <% end %>
+
+      <p>
+        <small>
+          Posted <%= time_ago_in_words(@the_photo.created_at) %> ago
+        </small>
+      </p>
+
+      <% if current_user.present? %>
+        <% existing_like = Like.where({ :user_id => current_user.id, :photo_id => @the_photo.id }).at(0) %>
+
+        <% if existing_like.present? %>
+          <p>
+            <a href="/delete_like/<%= existing_like.id %>">
+              Unlike this photo
+            </a>
+          </p>
+        <% else %>
+          <form action="/insert_like" method="post">
+            <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
+
+            <button type="submit">
+              Like this photo
+            </button>
+          </form>
+        <% end %>
+      <% else %>
+        <p>
+          <a href="/users/sign_in">Sign in</a> to like this photo.
+        </p>
+      <% end %>
+
+      <% if current_user.present? && @the_photo.user_id == current_user.id %>
+        <p>
+          <a href="/delete_photo/<%= @the_photo.id %>">
+            Delete photo
+          </a>
+        </p>
+      <% end %>
+    </div>
   </article>
 
   <hr>
-<% end %>
+
+  <article>
+    <header>
+      <h2>
+        Comments
+      </h2>
+    </header>
+
+    <% if @the_photo.comments.any? %>
+      <ul>
+        <% @the_photo.comments.order({ :created_at => :desc }).each do |a_comment| %>
+          <li>
+            <p>
+              <%= a_comment.body %>
+            </p>
+
+            <p>
+              <small>
+                <% if a_comment.user.present? %>
+                  by
+                  <a href="/users/<%= a_comment.user.id %>">
+                    <% if a_comment.user.username.present? %>
+                      <%= a_comment.user.username %>
+                    <% else %>
+                      <%= a_comment.user.email %>
+                    <% end %>
+                  </a>
+                <% else %>
+                  by Unknown user
+                <% end %>
+
+                —
+                <%= time_ago_in_words(a_comment.created_at) %> ago
+              </small>
+            </p>
+
+            <% if current_user.present? && a_comment.user_id == current_user.id %>
+              <p>
+                <a href="/delete_comment/<%= a_comment.id %>">
+                  Delete comment
+                </a>
+              </p>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p>
+        No comments yet.
+      </p>
+    <% end %>
+
+    <% if current_user.present? %>
+      <form action="/insert_comment" method="post">
+        <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
+
+        <div>
+          <label for="body_box">
+            Add a comment
+          </label>
+
+          <input type="text" id="body_box" name="query_body" placeholder="Write a comment">
+        </div>
+
+        <button type="submit">
+          Add comment
+        </button>
+      </form>
+    <% else %>
+      <p>
+        <a href="/users/sign_in">Sign in</a> to comment.
+      </p>
+    <% end %>
+  </article>
+
+  <% if current_user.present? && @the_photo.user_id == current_user.id %>
+    <hr>
+
+    <article>
+      <header>
+        <h2>
+          AI tools for this post
+        </h2>
+      </header>
+
+      <h3>
+        Generate caption ideas
+      </h3>
+
+      <form action="/insert_ai_suggestion" method="post">
+        <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
+        <input type="hidden" name="query_suggestion_type" value="caption">
+
+        <div>
+          <label for="caption_tone_box">
+            Caption tone
+          </label>
+
+          <select id="caption_tone_box" name="query_tone">
+            <option value="warm">Warm</option>
+            <option value="funny">Funny</option>
+            <option value="academic">Academic</option>
+            <option value="dramatic">Dramatic</option>
+          </select>
+        </div>
+
+        <button type="submit">
+          Generate caption ideas
+        </button>
+      </form>
+
+      <hr>
+
+      <h3>
+        Get photo feedback
+      </h3>
+
+      <p>
+        Crisp, private feedback for the photographer.
+      </p>
+
+      <form action="/insert_ai_suggestion" method="post">
+        <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
+        <input type="hidden" name="query_suggestion_type" value="feedback">
+        <input type="hidden" name="query_tone" value="neutral">
+
+        <button type="submit">
+          Get photo feedback
+        </button>
+      </form>
+
+      <% owner_suggestions = AiSuggestion.where({ :photo_id => @the_photo.id, :user_id => current_user.id }).order({ :created_at => :desc }) %>
+
+      <% if owner_suggestions.any? %>
+        <hr>
+
+        <h3>
+          Your latest AI suggestions
+        </h3>
+
+        <ul>
+          <% owner_suggestions.each do |a_suggestion| %>
+            <li>
+              <p>
+                <strong>
+                  <%= a_suggestion.suggestion_type.capitalize %>
+
+                  <% if a_suggestion.suggestion_type == "caption" %>
+                    —
+                    <%= a_suggestion.tone.capitalize %>
+                  <% end %>
+                </strong>
+              </p>
+
+              <p>
+                <%= a_suggestion.response %>
+              </p>
+
+              <p>
+                <a href="/delete_ai_suggestion/<%= a_suggestion.id %>">
+                  Delete suggestion
+                </a>
+              </p>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </article>
+
+    <hr>
+
+    <article>
+      <header>
+        <h2>
+          Edit photo
+        </h2>
+      </header>
+
+      <form action="/modify_photo/<%= @the_photo.id %>" method="post" enctype="multipart/form-data">
+        <div>
+          <label for="image_file_box">
+            Upload replacement photo from device
+          </label>
+
+          <input type="file" id="image_file_box" name="query_image_file" accept="image/*">
+        </div>
+
+        <div>
+          <label for="image_url_box">
+            Or update image URL
+          </label>
+
+          <input type="text" id="image_url_box" name="query_image_url" value="<%= @the_photo.image_url %>">
+        </div>
+
+        <div>
+          <label for="caption_box">
+            Caption
+          </label>
+
+          <input type="text" id="caption_box" name="query_caption" value="<%= @the_photo.caption %>">
+        </div>
+
+        <div>
+          <label for="location_name_box">
+            Location name
+          </label>
+
+          <input type="text" id="location_name_box" name="query_location_name" value="<%= @the_photo.location_name %>">
+        </div>
+
+        <div>
+          <label for="theme_id_box">
+            Theme
+          </label>
+
+          <select id="theme_id_box" name="query_theme_id">
+            <% Theme.order({ :theme_date => :desc }).each do |a_theme| %>
+              <% if a_theme.id == @the_photo.theme_id %>
+                <option value="<%= a_theme.id %>" selected>
+                  <%= a_theme.title %>
+                </option>
+              <% else %>
+                <option value="<%= a_theme.id %>">
+                  <%= a_theme.title %>
+                </option>
+              <% end %>
+            <% end %>
+          </select>
+        </div>
+
+        <button type="submit">
+          Update photo
+        </button>
+      </form>
+    </article>
+  <% end %>
+</section>

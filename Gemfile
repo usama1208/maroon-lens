@@ -56,3 +56,5 @@ end
 gem "devise", "~> 4.9"
 
 gem "ai-chat", "~> 0.6.1"
+
+gem "cloudinary", "~> 2.4"
