@@ -16,61 +16,59 @@
   </header>
 
   <% if current_user.present? %>
-    <form action="/insert_photo" method="post" enctype="multipart/form-data">
-      <div>
-        <label for="image_file_box">
-          Upload photo from device
-        </label>
+    <% if Theme.any? %>
+      <form action="/insert_photo" method="post" enctype="multipart/form-data">
+        <div>
+          <label for="image_file_box">
+            Upload photo from device
+          </label>
 
-        <input type="file" id="image_file_box" name="query_image_file" accept="image/*">
-      </div>
+          <input type="file" id="image_file_box" name="query_image_file" accept="image/*">
+        </div>
 
-      <div>
-        <label for="image_url_box">
-          Or paste an image URL
-        </label>
+        <div>
+          <label for="caption_box">
+            Caption
+          </label>
 
-        <input type="text" id="image_url_box" name="query_image_url" placeholder="Optional backup image URL">
-      </div>
+          <input type="text" id="caption_box" name="query_caption" placeholder="Write a short caption">
 
-      <div>
-        <label for="caption_box">
-          Caption
-        </label>
+          <small>
+            Tip: After posting, you can use private AI tools on your photo page to generate caption ideas or get feedback.
+          </small>
+        </div>
 
-        <input type="text" id="caption_box" name="query_caption" placeholder="Write a short caption">
+        <div>
+          <label for="location_name_box">
+            Location name
+          </label>
 
-        <small>
-          Tip: After posting, you can use private AI tools on your photo page to generate caption ideas or get feedback.
-        </small>
-      </div>
+          <input type="text" id="location_name_box" name="query_location_name" placeholder="Example: Regenstein Library">
+        </div>
 
-      <div>
-        <label for="location_name_box">
-          Location name
-        </label>
+        <div>
+          <label for="theme_id_box">
+            Theme
+          </label>
 
-        <input type="text" id="location_name_box" name="query_location_name" placeholder="Example: Regenstein Library">
-      </div>
+          <select id="theme_id_box" name="query_theme_id">
+            <% Theme.order({ :theme_date => :desc }).each do |a_theme| %>
+              <option value="<%= a_theme.id %>">
+                <%= a_theme.title %>
+              </option>
+            <% end %>
+          </select>
+        </div>
 
-      <div>
-        <label for="theme_id_box">
-          Theme
-        </label>
-
-        <select id="theme_id_box" name="query_theme_id">
-          <% Theme.order({ :theme_date => :desc }).each do |a_theme| %>
-            <option value="<%= a_theme.id %>">
-              <%= a_theme.title %>
-            </option>
-          <% end %>
-        </select>
-      </div>
-
-      <button type="submit">
-        Post photo
-      </button>
-    </form>
+        <button type="submit">
+          Post photo
+        </button>
+      </form>
+    <% else %>
+      <p>
+        No themes have been created yet. An admin needs to create a theme before users can post photos.
+      </p>
+    <% end %>
   <% else %>
     <p>
       <a href="/users/sign_in">Sign in</a> to share a photo.
@@ -175,7 +173,7 @@
 
           <p>
             <a href="/photos/<%= a_photo.id %>">
-              View details, comments, and AI helper
+              View details and comments
             </a>
           </p>
         </div>

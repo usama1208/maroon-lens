@@ -23,5 +23,5 @@ class Photo < ApplicationRecord
 
   validates :image_url, presence: true
   validates :caption, presence: true
-  validates :theme_id, presence: true
+  validates :image_url, :theme_id, presence: true
 end
