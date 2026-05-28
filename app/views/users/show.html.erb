@@ -1,24 +1,24 @@
 <p>
-  <a href="/users">
-    ← Back to users
+  <a href="/">
+    ← Back to feed
   </a>
 </p>
 
-<section style="max-width: 900px; margin: 0 auto;">
-  <article>
+<section style="max-width: 980px; margin: 0 auto;">
+  <article style="box-shadow: none; border: none; background: transparent;">
     <div style="display: flex; align-items: center; gap: 2rem; flex-wrap: wrap;">
       <div>
         <% if @the_user.profile_photo_url.present? %>
-          <img src="<%= @the_user.profile_photo_url %>" alt="<%= @the_user.username %>" style="width: 160px; height: 160px; object-fit: cover; border-radius: 50%;">
+          <img src="<%= @the_user.profile_photo_url %>" alt="<%= @the_user.username %>" style="width: 150px; height: 150px; object-fit: cover; border-radius: 50%;">
         <% else %>
-          <div style="width: 160px; height: 160px; border-radius: 50%; background-color: #eeeeee; display: flex; align-items: center; justify-content: center; font-size: 3rem;">
+          <div style="width: 150px; height: 150px; border-radius: 50%; background-color: #eeeeee; display: flex; align-items: center; justify-content: center; font-size: 3rem;">
             👤
           </div>
         <% end %>
       </div>
 
       <div style="flex: 1;">
-        <h1>
+        <h1 style="margin-bottom: 0.5rem;">
           <% if @the_user.username.present? %>
             <%= @the_user.username %>
           <% else %>
@@ -27,10 +27,7 @@
         </h1>
 
         <p>
-          <strong>
-            <%= @the_user.photos.count %>
-          </strong>
-          posts
+          <strong><%= @the_user.photos.count %></strong> posts
         </p>
 
         <% if @the_user.bio.present? %>
@@ -64,36 +61,20 @@
 
   <hr>
 
-  <h2 style="text-align: center;">
-    Posts
-  </h2>
-
   <% if @the_user.photos.any? %>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.25rem;">
       <% @the_user.photos.order({ :created_at => :desc }).each do |a_photo| %>
-        <a href="/photos/<%= a_photo.id %>" style="text-decoration: none;">
-          <div style="position: relative;">
-            <% if a_photo.image_url.present? %>
-              <img src="<%= a_photo.image_url %>" alt="<%= a_photo.caption %>" style="width: 100%; height: 240px; object-fit: cover; display: block; border-radius: 8px;">
-            <% else %>
-              <div style="width: 100%; height: 240px; background-color: #eeeeee; display: flex; align-items: center; justify-content: center; border-radius: 8px;">
-                No image
-              </div>
-            <% end %>
-
-            <div style="margin-top: 0.5rem;">
-              <p style="margin-bottom: 0.25rem;">
-                <strong>
-                  <%= a_photo.caption %>
-                </strong>
-              </p>
-
-              <p>
-                👍 <%= a_photo.likes.count %>
-                |
-                💬 <%= a_photo.comments.count %>
-              </p>
+        <a href="/photos/<%= a_photo.id %>" style="position: relative; display: block; text-decoration: none; overflow: hidden;">
+          <% if a_photo.image_url.present? %>
+            <img src="<%= a_photo.image_url %>" alt="<%= a_photo.caption %>" style="width: 100%; height: 240px; object-fit: cover; display: block;">
+          <% else %>
+            <div style="width: 100%; height: 240px; background-color: #eeeeee; display: flex; align-items: center; justify-content: center;">
+              No image
             </div>
+          <% end %>
+
+          <div style="position: absolute; right: 8px; bottom: 8px; background-color: rgba(255, 255, 255, 0.75); color: #800000; padding: 0.25rem 0.5rem; border-radius: 999px; font-size: 0.9rem; font-weight: 700;">
+            ♡ <%= a_photo.likes.count %>
           </div>
         </a>
       <% end %>

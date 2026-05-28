@@ -3,102 +3,134 @@
 </h1>
 
 <p style="text-align: center;">
-  Browse photo prompts and explore submissions by theme.
+  Explore today’s photo prompt or browse past Maroon Lens themes.
 </p>
 
 <hr>
 
-<article style="max-width: 640px; margin: 0 auto 2rem auto;">
-  <header>
-    <h2>
-      Add a new theme
-    </h2>
-  </header>
+<% if @todays_theme.present? %>
+  <section style="max-width: 760px; margin: 0 auto 2rem auto;">
+    <article style="text-align: center;">
+      <p>
+        <strong>
+          Today’s theme
+        </strong>
+      </p>
 
-  <form action="/insert_theme" method="post">
-    <div>
-      <label for="title_box">
-        Title
-      </label>
+      <h2>
+        <a href="/themes/<%= @todays_theme.id %>">
+          <%= @todays_theme.title %>
+        </a>
+      </h2>
 
-      <input type="text" id="title_box" name="query_title" placeholder="Example: Campus Animals">
-    </div>
+      <p>
+        <%= @todays_theme.description %>
+      </p>
 
-    <div>
-      <label for="description_box">
-        Description
-      </label>
+      <p>
+        <strong>
+          <%= @todays_theme.photos.count %>
+        </strong>
+        photos submitted
+      </p>
 
-      <textarea id="description_box" name="query_description" placeholder="Describe the photo prompt"></textarea>
-    </div>
+      <p>
+        <a href="/themes/<%= @todays_theme.id %>">
+          View today’s gallery →
+        </a>
+      </p>
+    </article>
+  </section>
+<% else %>
+  <section style="max-width: 760px; margin: 0 auto 2rem auto;">
+    <article style="text-align: center;">
+      <h2>
+        No theme has been set for today.
+      </h2>
 
-    <div>
-      <label for="theme_date_box">
-        Theme date
-      </label>
-
-      <input type="date" id="theme_date_box" name="query_theme_date">
-    </div>
-
-    <div>
-      <label for="category_box">
-        Category
-      </label>
-
-      <input type="text" id="category_box" name="query_category" placeholder="Example: Nature">
-    </div>
-
-    <button type="submit">
-      Create theme
-    </button>
-  </form>
-</article>
+      <p>
+        Check back later or explore older themes below.
+      </p>
+    </article>
+  </section>
+<% end %>
 
 <hr>
 
 <h2 style="text-align: center;">
-  Explore themes
+  Older themes
 </h2>
 
-<% if @list_of_themes.any? %>
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem;">
-    <% @list_of_themes.each do |a_theme| %>
-      <article>
-        <h3>
-          <a href="/themes/<%= a_theme.id %>">
+<% if @older_themes.any? %>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem;">
+    <% @older_themes.each do |a_theme| %>
+      <a href="/themes/<%= a_theme.id %>" style="text-decoration: none;">
+        <article style="text-align: center;">
+          <h3>
             <%= a_theme.title %>
-          </a>
-        </h3>
+          </h3>
 
-        <p>
-          <%= a_theme.description %>
-        </p>
-
-        <p>
-          <strong>Category:</strong>
-          <%= a_theme.category %>
-        </p>
-
-        <p>
-          <strong>Date:</strong>
-          <%= a_theme.theme_date %>
-        </p>
-
-        <p>
-          <strong>Photos:</strong>
-          <%= a_theme.photos.count %>
-        </p>
-
-        <p>
-          <a href="/themes/<%= a_theme.id %>">
-            View gallery →
-          </a>
-        </p>
-      </article>
+          <p>
+            <small>
+              <%= a_theme.photos.count %> photos
+            </small>
+          </p>
+        </article>
+      </a>
     <% end %>
   </div>
 <% else %>
   <p style="text-align: center;">
-    No themes yet.
+    No older themes yet.
   </p>
+<% end %>
+
+<% if admin_user? %>
+  <hr>
+
+  <article style="max-width: 640px; margin: 2rem auto;">
+    <header>
+      <h2>
+        Admin: Add a new theme
+      </h2>
+    </header>
+
+    <form action="/insert_theme" method="post">
+      <div>
+        <label for="title_box">
+          Title
+        </label>
+
+        <input type="text" id="title_box" name="query_title" placeholder="Example: Campus Animals">
+      </div>
+
+      <div>
+        <label for="description_box">
+          Description
+        </label>
+
+        <textarea id="description_box" name="query_description" placeholder="Describe the photo prompt"></textarea>
+      </div>
+
+      <div>
+        <label for="theme_date_box">
+          Theme date
+        </label>
+
+        <input type="date" id="theme_date_box" name="query_theme_date">
+      </div>
+
+      <div>
+        <label for="category_box">
+          Category
+        </label>
+
+        <input type="text" id="category_box" name="query_category" placeholder="Example: Nature">
+      </div>
+
+      <button type="submit">
+        Create theme
+      </button>
+    </form>
+  </article>
 <% end %>

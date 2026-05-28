@@ -14,60 +14,29 @@
   </p>
 
   <p>
-    <strong>Category:</strong>
-    <%= @the_theme.category %>
-    |
-    <strong>Date:</strong>
-    <%= @the_theme.theme_date %>
-    |
-    <strong>Photos:</strong>
-    <%= @the_theme.photos.count %>
+    <strong>
+      <%= @the_theme.photos.count %>
+    </strong>
+    photos
   </p>
 </section>
 
-<hr>
-
-<h2 style="text-align: center;">
-  Gallery
-</h2>
-
 <% if @the_theme.photos.any? %>
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem;">
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.25rem;">
     <% @the_theme.photos.order({ :created_at => :desc }).each do |a_photo| %>
-      <article style="padding: 0; overflow: hidden;">
+      <a href="/photos/<%= a_photo.id %>" style="position: relative; display: block; text-decoration: none; overflow: hidden;">
         <% if a_photo.image_url.present? %>
-          <a href="/photos/<%= a_photo.id %>">
-            <img src="<%= a_photo.image_url %>" alt="<%= a_photo.caption %>" style="width: 100%; height: 240px; object-fit: cover; display: block;">
-          </a>
+          <img src="<%= a_photo.image_url %>" alt="<%= a_photo.caption %>" style="width: 100%; height: 240px; object-fit: cover; display: block;">
+        <% else %>
+          <div style="width: 100%; height: 240px; background-color: #eeeeee; display: flex; align-items: center; justify-content: center;">
+            No image
+          </div>
         <% end %>
 
-        <div style="padding: 0.75rem;">
-          <p>
-            <strong>
-              <%= a_photo.caption %>
-            </strong>
-          </p>
-
-          <% if a_photo.user.present? %>
-            <p>
-              by
-              <a href="/users/<%= a_photo.user.id %>">
-                <% if a_photo.user.username.present? %>
-                  <%= a_photo.user.username %>
-                <% else %>
-                  <%= a_photo.user.email %>
-                <% end %>
-              </a>
-            </p>
-          <% end %>
-
-          <p>
-            👍 <%= a_photo.likes.count %>
-            |
-            💬 <%= a_photo.comments.count %>
-          </p>
+        <div style="position: absolute; right: 8px; bottom: 8px; background-color: rgba(255, 255, 255, 0.75); color: #800000; padding: 0.25rem 0.5rem; border-radius: 999px; font-size: 0.9rem; font-weight: 700;">
+          ♡ <%= a_photo.likes.count %>
         </div>
-      </article>
+      </a>
     <% end %>
   </div>
 <% else %>
@@ -76,13 +45,13 @@
   </p>
 <% end %>
 
-<hr>
+<% if admin_user? %>
+  <hr>
 
-<% if current_user.present? %>
-  <article style="max-width: 640px; margin: 0 auto;">
+  <article style="max-width: 640px; margin: 2rem auto;">
     <header>
       <h2>
-        Edit theme
+        Admin: Edit theme
       </h2>
     </header>
 
