@@ -2,13 +2,17 @@
   Find users
 </h1>
 
+<p>
+  Search for Maroon Lens users by username and view their campus photo profiles.
+</p>
+
 <form action="/users" method="get">
   <div>
     <label for="username_box">
       Search by username
     </label>
 
-    <input type="text" id="username_box" name="query_username" value="<%= params.fetch("query_username", "") %>">
+    <input type="text" id="username_box" name="query_username" value="<%= params.fetch("query_username", "") %>" placeholder="Example: usama">
   </div>
 
   <button type="submit">
@@ -18,19 +22,59 @@
 
 <hr>
 
-<ul>
-  <% @list_of_users.each do |a_user| %>
-    <li>
-      <a href="/users/<%= a_user.id %>">
-        <% if a_user.username.present? %>
-          <%= a_user.username %>
-        <% else %>
-          <%= a_user.email %>
-        <% end %>
-      </a>
+<h2>
+  Users
+</h2>
 
-      —
-      <%= a_user.photos.count %> photos
-    </li>
-  <% end %>
-</ul>
+<% if @list_of_users.any? %>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+    <% @list_of_users.each do |a_user| %>
+      <article>
+        <% if a_user.profile_photo_url.present? %>
+          <a href="/users/<%= a_user.id %>">
+            <img src="<%= a_user.profile_photo_url %>" alt="<%= a_user.username %>" style="width: 100px; height: 100px; object-fit: cover; border-radius: 50%;">
+          </a>
+        <% end %>
+
+        <h3>
+          <a href="/users/<%= a_user.id %>">
+            <% if a_user.username.present? %>
+              <%= a_user.username %>
+            <% else %>
+              <%= a_user.email %>
+            <% end %>
+          </a>
+        </h3>
+
+        <% if a_user.bio.present? %>
+          <p>
+            <%= a_user.bio %>
+          </p>
+        <% end %>
+
+        <p>
+          <strong>Photos:</strong>
+          <%= a_user.photos.count %>
+        </p>
+
+        <% if a_user.instagram_username.present? %>
+          <p>
+            <a href="https://www.instagram.com/<%= a_user.instagram_username %>" target="_blank">
+              Instagram
+            </a>
+          </p>
+        <% end %>
+
+        <p>
+          <a href="/users/<%= a_user.id %>">
+            View profile
+          </a>
+        </p>
+      </article>
+    <% end %>
+  </div>
+<% else %>
+  <p>
+    No users found.
+  </p>
+<% end %>

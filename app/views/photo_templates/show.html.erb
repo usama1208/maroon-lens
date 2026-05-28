@@ -47,7 +47,112 @@
       <a href="/users/sign_in">Sign in</a> to like this photo.
     </p>
   <% end %>
+</article>
 
+<hr>
+
+<article>
+  <header>
+    <h2>
+      AI caption helper
+    </h2>
+  </header>
+
+  <% if current_user.present? %>
+    <form action="/insert_ai_suggestion" method="post">
+      <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
+
+      <div>
+        <label for="suggestion_type_box">
+          What do you want?
+        </label>
+
+        <select id="suggestion_type_box" name="query_suggestion_type">
+          <option value="caption">Caption idea</option>
+          <option value="feedback">Light photo feedback</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="tone_box">
+          Tone
+        </label>
+
+        <select id="tone_box" name="query_tone">
+          <option value="warm">Warm</option>
+          <option value="funny">Funny</option>
+          <option value="academic">Academic</option>
+          <option value="dramatic">Dramatic</option>
+        </select>
+      </div>
+
+      <button type="submit">
+        Generate suggestion
+      </button>
+    </form>
+  <% else %>
+    <p>
+      <a href="/users/sign_in">Sign in</a> to generate caption ideas.
+    </p>
+  <% end %>
+</article>
+
+<article>
+  <header>
+    <h2>
+      AI suggestions for this photo
+    </h2>
+  </header>
+
+  <% if @the_photo.ai_suggestions.any? %>
+    <ul>
+      <% @the_photo.ai_suggestions.order({ :created_at => :desc }).each do |a_suggestion| %>
+        <li>
+          <p>
+            <strong>
+              <%= a_suggestion.suggestion_type %>
+              —
+              <%= a_suggestion.tone %>
+            </strong>
+          </p>
+
+          <p>
+            <%= a_suggestion.response %>
+          </p>
+
+          <% if a_suggestion.user.present? %>
+            <p>
+              Requested by
+              <a href="/users/<%= a_suggestion.user.id %>">
+                <% if a_suggestion.user.username.present? %>
+                  <%= a_suggestion.user.username %>
+                <% else %>
+                  <%= a_suggestion.user.email %>
+                <% end %>
+              </a>
+            </p>
+          <% end %>
+
+          <% if current_user.present? && a_suggestion.user_id == current_user.id %>
+            <p>
+              <a href="/delete_ai_suggestion/<%= a_suggestion.id %>">
+                Delete suggestion
+              </a>
+            </p>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>
+      No AI suggestions yet.
+    </p>
+  <% end %>
+</article>
+
+<hr>
+
+<article>
   <dl>
     <dt>
       Image

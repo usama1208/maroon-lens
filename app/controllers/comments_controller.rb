@@ -37,12 +37,17 @@ class CommentsController < ApplicationController
     the_id = params.fetch("path_id")
     the_comment = Comment.where({ :id => the_id }).at(0)
 
+    if the_comment.user_id != current_user.id
+      redirect_to("/photos/#{the_comment.photo_id}", { :alert => "You can only edit your own comments." })
+      return
+    end
+
     the_comment.body = params.fetch("query_body")
     the_comment.photo_id = params.fetch("query_photo_id")
 
     if the_comment.valid?
       the_comment.save
-      redirect_to("/photos/#{the_comment.photo_id}", { :notice => "Comment updated successfully." } )
+      redirect_to("/photos/#{the_comment.photo_id}", { :notice => "Comment updated successfully." })
     else
       redirect_to("/photos/#{the_comment.photo_id}", { :alert => the_comment.errors.full_messages.to_sentence })
     end
@@ -53,8 +58,13 @@ class CommentsController < ApplicationController
     the_comment = Comment.where({ :id => the_id }).at(0)
     photo_id = the_comment.photo_id
 
+    if the_comment.user_id != current_user.id
+      redirect_to("/photos/#{photo_id}", { :alert => "You can only delete your own comments." })
+      return
+    end
+
     the_comment.destroy
 
-    redirect_to("/photos/#{photo_id}", { :notice => "Comment deleted successfully." } )
+    redirect_to("/photos/#{photo_id}", { :notice => "Comment deleted successfully." })
   end
 end
