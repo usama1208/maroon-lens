@@ -180,49 +180,59 @@
 <article>
   <header>
     <h2>
-      AI caption helper
+      AI helper
     </h2>
   </header>
 
   <% if current_user.present? %>
+    <h3>
+      Generate caption ideas
+    </h3>
+
     <form action="/insert_ai_suggestion" method="post">
       <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
+      <input type="hidden" name="query_suggestion_type" value="caption">
 
       <div>
-        <label for="suggestion_type_box">
-          What do you want?
+        <label for="caption_tone_box">
+          Caption tone
         </label>
 
-        <select id="suggestion_type_box" name="query_suggestion_type">
-          <option value="caption">Caption idea</option>
-          <option value="feedback">Light photo feedback</option>
-        </select>
-      </div>
-
-      <div>
-        <label for="tone_box">
-          Tone for caption ideas
-        </label>
-
-        <select id="tone_box" name="query_tone">
+        <select id="caption_tone_box" name="query_tone">
           <option value="warm">Warm</option>
           <option value="funny">Funny</option>
           <option value="academic">Academic</option>
           <option value="dramatic">Dramatic</option>
-         </select>
-
-        <small>
-          Tone is only used for caption suggestions. Photo feedback will stay crisp and practical.
-        </small>
+        </select>
       </div>
 
       <button type="submit">
-        Generate suggestion
+        Generate caption ideas
+      </button>
+    </form>
+
+    <hr>
+
+    <h3>
+      Get photo feedback
+    </h3>
+
+    <p>
+      Get crisp, practical feedback for the photographer.
+    </p>
+
+    <form action="/insert_ai_suggestion" method="post">
+      <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
+      <input type="hidden" name="query_suggestion_type" value="feedback">
+      <input type="hidden" name="query_tone" value="neutral">
+
+      <button type="submit">
+        Get photo feedback
       </button>
     </form>
   <% else %>
     <p>
-      <a href="/users/sign_in">Sign in</a> to generate caption ideas.
+      <a href="/users/sign_in">Sign in</a> to use the AI helper.
     </p>
   <% end %>
 
