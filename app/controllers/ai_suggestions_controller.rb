@@ -101,16 +101,17 @@ Tone: #{tone}.
 Keep each caption under 12 words.
 Do not use hashtags."
     elsif suggestion_type == "feedback"
-      return "You are giving light, friendly feedback for a UChicago campus photo app called Maroon Lens.
+      return "You are giving crisp, practical feedback to the photographer for a UChicago campus photo app called Maroon Lens.
 
-Photo details:
-Caption: #{photo.caption}
-Location: #{photo.location_name}
-Theme: #{photo.theme&.title}
+    Photo details:
+    Caption: #{photo.caption}
+    Location: #{photo.location_name}
+    Theme: #{photo.theme&.title}
 
-Give 2-3 sentences of friendly photo feedback.
-Tone: #{tone}.
-Mention what works well and one small suggestion."
+    Give short feedback in 2 sentences maximum.
+    Focus on the photo as a post: what works well and one specific improvement.
+    Do not mention tone, persona, or style category.
+    Do not give caption options."
     else
       return "Write a helpful suggestion for this campus photo: #{photo.caption}"
     end

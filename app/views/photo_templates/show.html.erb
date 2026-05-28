@@ -201,7 +201,7 @@
 
       <div>
         <label for="tone_box">
-          Tone
+          Tone for caption ideas
         </label>
 
         <select id="tone_box" name="query_tone">
@@ -209,7 +209,11 @@
           <option value="funny">Funny</option>
           <option value="academic">Academic</option>
           <option value="dramatic">Dramatic</option>
-        </select>
+         </select>
+
+        <small>
+          Tone is only used for caption suggestions. Photo feedback will stay crisp and practical.
+        </small>
       </div>
 
       <button type="submit">
@@ -235,8 +239,11 @@
           <p>
             <strong>
               <%= a_suggestion.suggestion_type.capitalize %>
-              —
-              <%= a_suggestion.tone.capitalize %>
+
+              <% if a_suggestion.suggestion_type == "caption" %>
+                —
+                <%= a_suggestion.tone.capitalize %>
+              <% end %>
             </strong>
           </p>
 
