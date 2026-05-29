@@ -143,12 +143,13 @@
               <% existing_feed_like = Like.where({ :user_id => current_user.id, :photo_id => a_photo.id }).at(0) %>
 
               <% if existing_feed_like.present? %>
-                <a href="/delete_like/<%= existing_feed_like.id %>" style="text-decoration: none; color: #800000; font-size: 1.1rem;">
+                <a href="/delete_like/<%= existing_feed_like.id %>?return_to=/photos" style="text-decoration: none; color: #800000; font-size: 1.1rem;">
                   ♥ <%= a_photo.likes.count %>
                 </a>
               <% else %>
                 <form action="/insert_like" method="post" style="display: inline; margin: 0;">
                   <input type="hidden" name="query_photo_id" value="<%= a_photo.id %>">
+                  <input type="hidden" name="query_return_to" value="/photos">
 
                   <button type="submit" style="background: transparent; border: none; padding: 0; margin: 0; color: #800000; font-size: 1.1rem; cursor: pointer;">
                     ♡ <%= a_photo.likes.count %>

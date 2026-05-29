@@ -24,11 +24,13 @@ class LikesController < ApplicationController
     the_like.user_id = current_user.id
     the_like.photo_id = params.fetch("query_photo_id")
 
+    return_to = params.fetch("query_return_to", "/photos/#{the_like.photo_id}")
+
     if the_like.valid?
       the_like.save
-      redirect_to("/photos/#{the_like.photo_id}", { :notice => "Photo liked successfully." })
+      redirect_to(return_to, { :notice => "Photo liked." })
     else
-      redirect_to("/photos/#{the_like.photo_id}", { :alert => the_like.errors.full_messages.to_sentence })
+      redirect_to(return_to, { :alert => the_like.errors.full_messages.to_sentence })
     end
   end
 
@@ -42,12 +44,13 @@ class LikesController < ApplicationController
     end
 
     the_like.photo_id = params.fetch("query_photo_id")
+    the_like.user_id = current_user.id
 
     if the_like.valid?
       the_like.save
-      redirect_to("/likes/#{the_like.id}", { :notice => "Like updated successfully." })
+      redirect_to("/photos/#{the_like.photo_id}", { :notice => "Like updated successfully." })
     else
-      redirect_to("/likes/#{the_like.id}", { :alert => the_like.errors.full_messages.to_sentence })
+      redirect_to("/photos/#{the_like.photo_id}", { :alert => the_like.errors.full_messages.to_sentence })
     end
   end
 
@@ -57,12 +60,14 @@ class LikesController < ApplicationController
     photo_id = the_like.photo_id
 
     if the_like.user_id != current_user.id
-      redirect_to("/photos/#{photo_id}", { :alert => "You can only remove your own likes." })
+      redirect_to("/photos/#{photo_id}", { :alert => "You can only delete your own likes." })
       return
     end
 
+    return_to = params.fetch("return_to", "/photos/#{photo_id}")
+
     the_like.destroy
 
-    redirect_to("/photos/#{photo_id}", { :notice => "Like removed successfully." })
+    redirect_to(return_to, { :notice => "Photo unliked." })
   end
 end

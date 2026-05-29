@@ -1,4 +1,6 @@
 Rails.application.routes.draw do
+  devise_for :users
+
   # Routes for the Ai suggestion resource:
 
   # CREATE
@@ -6,7 +8,6 @@ Rails.application.routes.draw do
 
   # READ
   get("/ai_suggestions", { :controller => "ai_suggestions", :action => "index" })
-
   get("/ai_suggestions/:path_id", { :controller => "ai_suggestions", :action => "show" })
 
   # UPDATE
@@ -24,7 +25,6 @@ Rails.application.routes.draw do
 
   # READ
   get("/likes", { :controller => "likes", :action => "index" })
-
   get("/likes/:path_id", { :controller => "likes", :action => "show" })
 
   # UPDATE
@@ -42,7 +42,6 @@ Rails.application.routes.draw do
 
   # READ
   get("/comments", { :controller => "comments", :action => "index" })
-
   get("/comments/:path_id", { :controller => "comments", :action => "show" })
 
   # UPDATE
@@ -60,9 +59,7 @@ Rails.application.routes.draw do
 
   # READ
   get("/photos", { :controller => "photos", :action => "index" })
-
   get("/photos/:path_id", { :controller => "photos", :action => "show" })
-
   get("/photos/:path_id/edit", { :controller => "photos", :action => "edit" })
 
   # UPDATE
@@ -80,7 +77,6 @@ Rails.application.routes.draw do
 
   # READ
   get("/themes", { :controller => "themes", :action => "index" })
-
   get("/themes/:path_id", { :controller => "themes", :action => "show" })
 
   # UPDATE
@@ -94,14 +90,12 @@ Rails.application.routes.draw do
   # Homepage
   get("/", { :controller => "photos", :action => "index" })
 
-  # User profile routes
-  get("/users", { :controller => "users", :action => "index" })
-  get("/users/:path_id", { :controller => "users", :action => "show" })
-
   # My profile routes
   get("/my_profile", { :controller => "users", :action => "my_profile" })
   get("/my_profile/edit", { :controller => "users", :action => "edit_profile" })
   post("/update_my_profile", { :controller => "users", :action => "update_profile" })
 
-  devise_for :users
+  # User search and public profiles
+  get("/users", { :controller => "users", :action => "index" })
+  get("/users/:path_id", { :controller => "users", :action => "show" })
 end

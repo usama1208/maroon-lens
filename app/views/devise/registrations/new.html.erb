@@ -1,0 +1,67 @@
+<section style="min-height: 100vh; background-color: #FAF7F2; color: #241C1C; display: grid; grid-template-columns: 1fr 1fr;">
+  <div style="background-color: #D8C8B0; display: flex; align-items: center; justify-content: center; padding: 0; overflow: hidden;">
+    <%= image_tag "campus_illustration.svg", style: "height: 100vh; width: auto; max-width: 100%; object-fit: contain; display: block; background-color: #D8C8B0;" %>
+  </div>
+
+  <div style="background-color: #FAF7F2; display: flex; align-items: center; justify-content: center; padding: 4rem;">
+    <div style="width: 100%; max-width: 470px;">
+      <div style="text-align: center; margin-bottom: 3.2rem;">
+        <div style="font-size: 0.95rem; color: #5A101A; letter-spacing: 0.55em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 0.9rem;">
+          <span style="width: 12px; height: 12px; border: 2px solid #5A101A; display: inline-block;"></span>
+          <span>Maroon Lens</span>
+        </div>
+      </div>
+
+      <h1 style="font-size: 3.1rem; line-height: 1.08; margin-bottom: 1rem; color: #5A101A;">
+        Join the lens.
+      </h1>
+
+      <p style="font-size: 1.05rem; line-height: 1.7; color: #6F625D; margin-bottom: 2.6rem;">
+        Create your account and start building a visual journal of campus life — one prompt, one photo, one squirrel at a time.
+      </p>
+
+      <%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+        <%= render "devise/shared/error_messages", resource: resource %>
+
+        <div style="margin-bottom: 1.7rem;">
+          <%= f.label :email, "University email", style: "display: block; text-transform: uppercase; letter-spacing: 0.28em; font-size: 0.72rem; color: #5A101A; margin-bottom: 0.55rem; font-weight: 700;" %>
+          <%= f.email_field :email, autofocus: true, autocomplete: "email", placeholder: "you@uchicago.edu", style: "width: 100%; border: none; border-bottom: 1px solid #D8CDC4; border-radius: 0; background: transparent; padding: 0.75rem 0; font-size: 1.05rem; color: #241C1C; box-shadow: none;" %>
+        </div>
+
+        <div style="margin-bottom: 1.7rem;">
+          <%= f.label :password, "Password", style: "display: block; text-transform: uppercase; letter-spacing: 0.28em; font-size: 0.72rem; color: #5A101A; margin-bottom: 0.55rem; font-weight: 700;" %>
+
+          <% if @minimum_password_length %>
+            <small style="display: block; color: #6F625D; margin-bottom: 0.3rem;">
+              <%= @minimum_password_length %> characters minimum
+            </small>
+          <% end %>
+
+          <%= f.password_field :password, autocomplete: "new-password", placeholder: "Create a password", style: "width: 100%; border: none; border-bottom: 1px solid #D8CDC4; border-radius: 0; background: transparent; padding: 0.75rem 0; font-size: 1.05rem; color: #241C1C; box-shadow: none;" %>
+        </div>
+
+        <div style="margin-bottom: 1.9rem;">
+          <%= f.label :password_confirmation, "Confirm password", style: "display: block; text-transform: uppercase; letter-spacing: 0.28em; font-size: 0.72rem; color: #5A101A; margin-bottom: 0.55rem; font-weight: 700;" %>
+          <%= f.password_field :password_confirmation, autocomplete: "new-password", placeholder: "Confirm your password", style: "width: 100%; border: none; border-bottom: 1px solid #D8CDC4; border-radius: 0; background: transparent; padding: 0.75rem 0; font-size: 1.05rem; color: #241C1C; box-shadow: none;" %>
+        </div>
+
+        <div>
+          <%= f.submit "CREATE ACCOUNT", style: "width: 100%; border-radius: 0; background-color: #5A101A; border: none; color: #FAF7F2; padding: 1rem; letter-spacing: 0.25em; font-size: 0.78rem; font-weight: 800;" %>
+        </div>
+      <% end %>
+
+      <div style="display: flex; align-items: center; gap: 1rem; margin: 2.1rem 0;">
+        <div style="height: 1px; background-color: #D8CDC4; flex: 1;"></div>
+        <span style="color: #6F625D; font-size: 0.85rem; letter-spacing: 0.15em;">OR</span>
+        <div style="height: 1px; background-color: #D8CDC4; flex: 1;"></div>
+      </div>
+
+      <p style="text-align: center; color: #6F625D; margin-bottom: 0;">
+        Already have an account?
+        <a href="/users/sign_in" style="color: #5A101A; font-weight: 800; text-decoration: none;">
+          Sign in
+        </a>
+      </p>
+    </div>
+  </div>
+</section>
