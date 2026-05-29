@@ -28,8 +28,8 @@
           <% existing_like = Like.where({ :user_id => current_user.id, :photo_id => @the_photo.id }).at(0) %>
 
           <% if existing_like.present? %>
-            <a href="/delete_like/<%= existing_like.id %>" style="text-decoration: none; font-size: 1.2rem;">
-              ❤️ <%= @the_photo.likes.count %>
+            <a href="/delete_like/<%= existing_like.id %>" style="text-decoration: none; color: #800000; font-size: 1.2rem;">
+              ♥ <%= @the_photo.likes.count %>
             </a>
           <% else %>
             <form action="/insert_like" method="post" style="display: inline; margin: 0;">
@@ -41,13 +41,16 @@
             </form>
           <% end %>
         <% else %>
-          <a href="/users/sign_in" style="text-decoration: none; font-size: 1.2rem;">
+          <a href="/users/sign_in" style="text-decoration: none; color: #800000; font-size: 1.2rem;">
             ♡ <%= @the_photo.likes.count %>
           </a>
         <% end %>
 
-        <a href="#comments" style="text-decoration: none; font-size: 1.2rem;">
-          💬 <%= @the_photo.comments.count %>
+        <% top_level_comment_count = @the_photo.comments.where({ :parent_comment_id => nil }).count %>
+
+        <a href="#comments" style="text-decoration: none; color: #800000; font-size: 1.2rem; display: inline-flex; align-items: center; gap: 0.35rem;">
+          <span style="width: 17px; height: 13px; border: 1.5px solid #800000; border-radius: 7px; display: inline-block;"></span>
+          <%= top_level_comment_count %>
         </a>
       </div>
 
@@ -137,6 +140,14 @@
                   <%= time_ago_in_words(a_comment.created_at) %> ago
                 </small>
               </p>
+
+              <% if a_comment.replies.any? %>
+                <p>
+                  <small>
+                    <%= a_comment.replies.count %> replies
+                  </small>
+                </p>
+              <% end %>
 
               <% if current_user.present? %>
                 <form action="/insert_comment" method="post" style="margin-top: 0.75rem;">

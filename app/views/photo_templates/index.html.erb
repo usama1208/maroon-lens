@@ -7,11 +7,7 @@
 </p>
 
 <form action="/users" method="get" style="max-width: 480px; margin: 1rem auto 2rem auto;">
-  <input type="text" name="query_username" placeholder="Search fellows by username..." style="background-color: #ffffff; border-radius: 999px; padding-left: 1rem;">
-
-  <button type="submit">
-    Search
-  </button>
+  <input type="text" name="query_username" placeholder="Search fellows by username and press Enter..." style="background-color: #ffffff; border-radius: 999px; padding-left: 1rem;">
 </form>
 
 <hr>
@@ -140,14 +136,35 @@
         <% end %>
 
         <div style="padding: 1rem;">
-          <p style="margin-bottom: 0.5rem;">
-            <strong>
-              👍 <%= a_photo.likes.count %>
-            </strong>
-            &nbsp;
-            <strong>
-              💬 <%= a_photo.comments.count %>
-            </strong>
+          <% feed_top_level_comment_count = a_photo.comments.where({ :parent_comment_id => nil }).count %>
+
+          <p style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 1rem;">
+            <% if current_user.present? %>
+              <% existing_feed_like = Like.where({ :user_id => current_user.id, :photo_id => a_photo.id }).at(0) %>
+
+              <% if existing_feed_like.present? %>
+                <a href="/delete_like/<%= existing_feed_like.id %>" style="text-decoration: none; color: #800000; font-size: 1.1rem;">
+                  ♥ <%= a_photo.likes.count %>
+                </a>
+              <% else %>
+                <form action="/insert_like" method="post" style="display: inline; margin: 0;">
+                  <input type="hidden" name="query_photo_id" value="<%= a_photo.id %>">
+
+                  <button type="submit" style="background: transparent; border: none; padding: 0; margin: 0; color: #800000; font-size: 1.1rem; cursor: pointer;">
+                    ♡ <%= a_photo.likes.count %>
+                  </button>
+                </form>
+              <% end %>
+            <% else %>
+              <a href="/users/sign_in" style="text-decoration: none; color: #800000; font-size: 1.1rem;">
+                ♡ <%= a_photo.likes.count %>
+              </a>
+            <% end %>
+
+            <a href="/photos/<%= a_photo.id %>#comments" style="text-decoration: none; color: #800000; font-size: 1.1rem; display: inline-flex; align-items: center; gap: 0.35rem;">
+              <span style="width: 16px; height: 12px; border: 1.5px solid #800000; border-radius: 6px; display: inline-block;"></span>
+              <%= feed_top_level_comment_count %>
+            </a>
           </p>
 
           <% if a_photo.caption.present? %>
