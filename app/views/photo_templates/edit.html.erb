@@ -1,38 +1,48 @@
-<section style="max-width: 760px; margin: 0 auto;">
+<section style="max-width: 860px; margin: 2rem auto;">
   <p>
-    <a href="/photos/<%= @the_photo.id %>">
+    <a href="/photos/<%= @the_photo.id %>" class="plain-link">
       ← Back to photo
     </a>
   </p>
 
-  <h1>
-    Edit your post
-  </h1>
+  <div style="margin-bottom: 1.5rem;">
+    <p style="text-transform: uppercase; letter-spacing: 0.25em; color: #5A101A; font-size: 0.72rem; font-weight: 700;">
+      Edit post
+    </p>
 
-  <article style="padding: 0; overflow: hidden;">
+    <h1 style="font-size: 3rem; line-height: 1.05; margin-bottom: 0.75rem;">
+      Polish your campus moment.
+    </h1>
+
+    <p class="muted-text" style="font-size: 1.05rem; line-height: 1.6;">
+      Update the caption, location, or theme — then use private AI tools if you want a caption spark or quick feedback.
+    </p>
+  </div>
+
+  <article style="padding: 0; overflow: hidden; margin-bottom: 2rem;">
     <% if @the_photo.image_url.present? %>
       <img src="<%= @the_photo.image_url %>" alt="<%= @the_photo.caption %>" style="width: 100%; max-height: 620px; object-fit: cover; display: block;">
     <% end %>
 
-    <div style="padding: 1rem;">
+    <div style="padding: 2rem;">
       <form action="/modify_photo/<%= @the_photo.id %>" method="post">
         <div>
           <label for="caption_box">
             Caption
           </label>
 
-          <input type="text" id="caption_box" name="query_caption" value="<%= @the_photo.caption %>" placeholder="Optional caption">
+          <textarea id="caption_box" name="query_caption" rows="3" placeholder="Optional caption"><%= @the_photo.caption %></textarea>
         </div>
 
-        <div>
+        <div style="margin-top: 1rem;">
           <label for="location_name_box">
-            Location name
+            Location
           </label>
 
           <input type="text" id="location_name_box" name="query_location_name" value="<%= @the_photo.location_name %>" placeholder="Start typing a campus location..." class="google-location-autocomplete">
         </div>
 
-        <div>
+        <div style="margin-top: 1rem;">
           <label for="theme_id_box">
             Theme
           </label>
@@ -52,115 +62,134 @@
           </select>
         </div>
 
-        <button type="submit">
-          Save changes
-        </button>
-      </form>
+        <div style="margin-top: 1.4rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+          <button type="submit">
+            Save changes
+          </button>
 
-      <p style="margin-top: 1rem;">
-        <a href="/delete_photo/<%= @the_photo.id %>">
-          Delete this photo
-        </a>
-      </p>
+          <a href="/delete_photo/<%= @the_photo.id %>" style="color: #8a1f1f; text-decoration: none;">
+            Delete this photo
+          </a>
+        </div>
+      </form>
     </div>
   </article>
 
-  <hr>
-
-  <article style="border: 1px solid #f0e0e0; background-color: #fffafa;">
-    <header>
-      <p style="margin-bottom: 0.25rem;">
-        <strong>
-          Need a caption spark or a second opinion?
-        </strong>
+  <article style="padding: 2rem; background-color: #FFFDF8;">
+    <div style="margin-bottom: 1.5rem;">
+      <p style="text-transform: uppercase; letter-spacing: 0.25em; color: #5A101A; font-size: 0.72rem; font-weight: 700; margin-top: 0;">
+        Maroon Lens AI
       </p>
 
-      <p style="margin-bottom: 0;">
-        Ask Maroon Lens AI for a quick caption glow-up or private photo feedback.
+      <h2 style="margin-top: 0; color: #241C1C;">
+        Caption spark or second opinion?
+      </h2>
+
+      <p class="muted-text" style="line-height: 1.6;">
+        These AI notes are private to you. Use them to polish the post before sharing it more widely.
       </p>
-    </header>
+    </div>
 
-    <h3>
-      Caption ideas
-    </h3>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem;">
+      <section style="border: 1px solid #E1D4C8; border-radius: 20px; padding: 1.4rem; background-color: #FAF7F2;">
+        <h3 style="margin-top: 0; color: #5A101A;">
+          Caption ideas
+        </h3>
 
-    <form action="/insert_ai_suggestion" method="post">
-      <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
-      <input type="hidden" name="query_suggestion_type" value="caption">
+        <p class="muted-text" style="line-height: 1.5;">
+          Pick a vibe and get a few short caption options.
+        </p>
 
-      <div>
-        <label for="caption_tone_box">
-          Choose a vibe
-        </label>
+        <form action="/insert_ai_suggestion" method="post">
+          <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
+          <input type="hidden" name="query_suggestion_type" value="caption">
 
-        <select id="caption_tone_box" name="query_tone">
-          <option value="warm">Warm</option>
-          <option value="funny">Funny</option>
-          <option value="academic">Academic</option>
-          <option value="dramatic">Dramatic</option>
-        </select>
-      </div>
+          <div>
+            <label for="caption_tone_box">
+              Choose a vibe
+            </label>
 
-      <button type="submit">
-        Generate caption ideas
-      </button>
-    </form>
+            <select id="caption_tone_box" name="query_tone">
+              <option value="warm">Warm</option>
+              <option value="funny">Funny</option>
+              <option value="poetic">Poetic</option>
+              <option value="dramatic">Dramatic</option>
+              <option value="academic">Academic</option>
+              <option value="uchicago-core">UChicago-core</option>
+              <option value="witty">Witty</option>
+              <option value="minimal">Minimal</option>
+            </select>
+          </div>
 
-    <hr>
+          <button type="submit" style="margin-top: 1rem;">
+            Generate caption ideas
+          </button>
+        </form>
+      </section>
 
-    <h3>
-      Photo feedback
-    </h3>
+      <section style="border: 1px solid #E1D4C8; border-radius: 20px; padding: 1.4rem; background-color: #FAF7F2;">
+        <h3 style="margin-top: 0; color: #5A101A;">
+          Photo feedback
+        </h3>
 
-    <p>
-      Get crisp, private feedback before you polish the post.
-    </p>
+        <p class="muted-text" style="line-height: 1.5;">
+          Get crisp, private feedback on what works and what could be improved.
+        </p>
 
-    <form action="/insert_ai_suggestion" method="post">
-      <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
-      <input type="hidden" name="query_suggestion_type" value="feedback">
-      <input type="hidden" name="query_tone" value="neutral">
+        <form action="/insert_ai_suggestion" method="post">
+          <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
+          <input type="hidden" name="query_suggestion_type" value="feedback">
+          <input type="hidden" name="query_tone" value="neutral">
 
-      <button type="submit">
-        Ask AI for feedback
-      </button>
-    </form>
+          <button type="submit" style="margin-top: 1rem;">
+            Ask AI for feedback
+          </button>
+        </form>
+      </section>
+    </div>
 
     <% owner_suggestions = AiSuggestion.where({ :photo_id => @the_photo.id, :user_id => current_user.id }).order({ :created_at => :desc }) %>
 
     <% if owner_suggestions.any? %>
-      <hr>
+      <div style="margin-top: 2rem;">
+        <h3 style="color: #5A101A; margin-bottom: 1rem;">
+          Your AI suggestions
+        </h3>
 
-      <h3>
-        Latest AI notes
-      </h3>
-
-      <ul>
         <% owner_suggestions.each do |a_suggestion| %>
-          <li>
-            <p>
-              <strong>
-                <%= a_suggestion.suggestion_type.capitalize %>
+          <article style="padding: 1.25rem; margin-bottom: 1rem; background-color: #FFFFFF; box-shadow: none;">
+            <p style="text-transform: uppercase; letter-spacing: 0.2em; color: #5A101A; font-size: 0.72rem; font-weight: 700; margin-top: 0;">
+              <%= a_suggestion.suggestion_type.capitalize %>
 
-                <% if a_suggestion.suggestion_type == "caption" %>
-                  —
-                  <%= a_suggestion.tone.capitalize %>
+              <% if a_suggestion.suggestion_type == "caption" %>
+                · <%= a_suggestion.tone.capitalize %>
+              <% end %>
+            </p>
+
+            <% if a_suggestion.suggestion_type == "caption" %>
+              <ol style="line-height: 1.8; padding-left: 1.4rem; margin-bottom: 1rem;">
+                <% a_suggestion.response.to_s.split(/\n+/).each do |line| %>
+                  <% cleaned_line = line.gsub(/^\d+[\).\s-]*/, "").strip %>
+
+                  <% if cleaned_line.present? %>
+                    <li>
+                      <%= cleaned_line %>
+                    </li>
+                  <% end %>
                 <% end %>
-              </strong>
-            </p>
+              </ol>
+            <% else %>
+              <p style="line-height: 1.7; white-space: pre-line; margin-bottom: 1rem;">
+                <%= a_suggestion.response %>
+              </p>
+            <% end %>
 
-            <p>
-              <%= a_suggestion.response %>
-            </p>
-
-            <p>
-              <a href="/delete_ai_suggestion/<%= a_suggestion.id %>">
-                Delete suggestion
-              </a>
-            </p>
-          </li>
+            <a href="/delete_ai_suggestion/<%= a_suggestion.id %>" style="color: #8a1f1f; text-decoration: none;">
+              Delete suggestion
+            </a>
+          </article>
         <% end %>
-      </ul>
+      </div>
     <% end %>
   </article>
 </section>

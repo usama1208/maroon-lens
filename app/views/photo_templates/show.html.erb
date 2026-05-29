@@ -1,248 +1,161 @@
-<section style="max-width: 760px; margin: 0 auto;">
+<section style="max-width: 820px; margin: 2rem auto;">
   <p>
-    <a href="/photos">
+    <a href="/photos" class="plain-link">
       ← Back to feed
     </a>
   </p>
 
-  <article style="padding: 0; overflow: hidden;">
-    <div style="position: relative;">
-      <% if @the_photo.image_url.present? %>
-        <img src="<%= @the_photo.image_url %>" alt="<%= @the_photo.caption %>" style="width: 100%; max-height: 820px; object-fit: cover; display: block;">
-      <% else %>
-        <div style="height: 400px; display: flex; align-items: center; justify-content: center; background-color: #eeeeee;">
-          No image provided.
-        </div>
-      <% end %>
-
-      <% if current_user.present? && @the_photo.user_id == current_user.id %>
-        <a href="/photos/<%= @the_photo.id %>/edit" style="position: absolute; top: 12px; right: 12px; background-color: rgba(255, 255, 255, 0.65); color: #800000; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 1.2rem; font-weight: 700;">
-          ✏️
+  <article style="padding: 0; overflow: hidden; margin-bottom: 2rem;">
+    <% if current_user.present? && @the_photo.user_id == current_user.id %>
+      <div style="position: absolute; margin: 1rem;">
+        <a href="/photos/<%= @the_photo.id %>/edit" style="background-color: rgba(250, 247, 242, 0.9); color: #5A101A; padding: 0.5rem 0.75rem; border-radius: 999px; text-decoration: none;">
+          ✎ Edit
         </a>
-      <% end %>
+      </div>
+    <% end %>
+
+    <div style="background-color: #FAF7F2;">
+      <img src="<%= @the_photo.image_url %>" alt="<%= @the_photo.caption %>" style="width: 100%; height: auto; object-fit: contain; display: block;">
     </div>
 
-    <div style="padding: 1rem;">
+    <div style="padding: 1.4rem;">
+      <% existing_like = Like.where({ :user_id => current_user.id, :photo_id => @the_photo.id }).at(0) %>
+      <% top_level_comment_count = @the_photo.comments.where({ :parent_comment_id => nil }).count %>
+
       <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
-        <% if current_user.present? %>
-          <% existing_like = Like.where({ :user_id => current_user.id, :photo_id => @the_photo.id }).at(0) %>
-
-          <% if existing_like.present? %>
-            <a href="/delete_like/<%= existing_like.id %>" style="text-decoration: none; color: #800000; font-size: 1.2rem;">
-              ♥ <%= @the_photo.likes.count %>
-            </a>
-          <% else %>
-            <form action="/insert_like" method="post" style="display: inline; margin: 0;">
-              <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
-
-              <button type="submit" style="background: transparent; border: none; padding: 0; margin: 0; color: #800000; font-size: 1.2rem; cursor: pointer;">
-                ♡ <%= @the_photo.likes.count %>
-              </button>
-            </form>
-          <% end %>
-        <% else %>
-          <a href="/users/sign_in" style="text-decoration: none; color: #800000; font-size: 1.2rem;">
-            ♡ <%= @the_photo.likes.count %>
+        <% if existing_like.present? %>
+          <a href="/delete_like/<%= existing_like.id %>" style="text-decoration: none; color: #5A101A; font-size: 1.15rem;">
+            ♥ <%= @the_photo.likes.count %>
           </a>
+        <% else %>
+          <form action="/insert_like" method="post" style="display: inline; margin: 0;">
+            <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
+            <button type="submit" style="background: transparent; border: none; padding: 0; margin: 0; color: #5A101A; font-size: 1.15rem; cursor: pointer;">
+              ♡ <%= @the_photo.likes.count %>
+            </button>
+          </form>
         <% end %>
 
-        <% top_level_comment_count = @the_photo.comments.where({ :parent_comment_id => nil }).count %>
-
-        <a href="#comments" style="text-decoration: none; color: #800000; font-size: 1.2rem; display: inline-flex; align-items: center; gap: 0.35rem;">
-          <span style="width: 17px; height: 13px; border: 1.5px solid #800000; border-radius: 7px; display: inline-block;"></span>
+        <a href="#comments" style="text-decoration: none; color: #5A101A; display: inline-flex; align-items: center; gap: 0.35rem;">
+          <span style="width: 16px; height: 12px; border: 1.5px solid #5A101A; border-radius: 6px; display: inline-block;"></span>
           <%= top_level_comment_count %>
         </a>
       </div>
 
       <% if @the_photo.caption.present? %>
-        <h2>
+        <p style="font-size: 1.15rem; line-height: 1.6;">
           <%= @the_photo.caption %>
-        </h2>
+        </p>
       <% end %>
 
-      <p>
-        Posted by
-        <% if @the_photo.user.present? %>
-          <a href="/users/<%= @the_photo.user.id %>">
-            <% if @the_photo.user.username.present? %>
-              <%= @the_photo.user.username %>
-            <% else %>
-              <%= @the_photo.user.email %>
-            <% end %>
+      <div class="muted-text" style="line-height: 1.8;">
+        <p style="margin-bottom: 0;">
+          Posted by
+          <a href="/users/<%= @the_photo.user.id %>" class="plain-link" style="font-weight: 700;">
+            <%= @the_photo.user.username.presence || @the_photo.user.email %>
           </a>
-        <% else %>
-          Unknown user
+        </p>
+
+        <% if @the_photo.theme.present? %>
+          <p style="margin-bottom: 0;">
+            Theme:
+            <a href="/themes/<%= @the_photo.theme.id %>" class="plain-link" style="font-weight: 700;">
+              <%= @the_photo.theme.title %>
+            </a>
+          </p>
         <% end %>
-      </p>
 
-      <% if @the_photo.theme.present? %>
+        <% if @the_photo.location_name.present? %>
+          <p style="margin-bottom: 0;">
+            Location:
+            <span><%= @the_photo.location_name %></span>
+          </p>
+        <% end %>
+
         <p>
-          Theme:
-          <a href="/themes/<%= @the_photo.theme.id %>">
-            <%= @the_photo.theme.title %>
-          </a>
-        </p>
-      <% end %>
-
-      <% if @the_photo.location_name.present? %>
-        <p>
-          Location:
-          <a href="https://www.google.com/maps/search/?api=1&query=<%= @the_photo.location_name %>" target="_blank">
-            <%= @the_photo.location_name %>
-          </a>
-        </p>
-      <% end %>
-
-      <p>
-        <small>
           Posted <%= time_ago_in_words(@the_photo.created_at) %> ago
-        </small>
-      </p>
+        </p>
+      </div>
     </div>
   </article>
 
-  <hr>
+  <section id="comments" class="soft-card" style="padding: 2rem;">
+    <p style="text-transform: uppercase; letter-spacing: 0.25em; color: #5A101A; font-size: 0.72rem; font-weight: 700; margin-top: 0;">
+      Conversation
+    </p>
 
-  <article id="comments">
-    <header>
-      <h2>
-        Comments
-      </h2>
-    </header>
+    <h2 style="margin-top: 0;">
+      Comments
+    </h2>
 
-    <% top_level_comments = @the_photo.comments.where({ :parent_comment_id => nil }).order({ :created_at => :desc }) %>
+    <% top_level_comments = @the_photo.comments.where({ :parent_comment_id => nil }).order({ :created_at => :asc }) %>
 
     <% if top_level_comments.any? %>
-      <ul style="list-style: none; padding-left: 0;">
-        <% top_level_comments.each do |a_comment| %>
-          <li style="margin-bottom: 1.5rem;">
-            <div style="border-bottom: 1px solid #eeeeee; padding-bottom: 1rem;">
-              <p>
-                <%= a_comment.body %>
+      <% top_level_comments.each do |a_comment| %>
+        <article style="padding: 1rem; margin-bottom: 1rem; box-shadow: none; background-color: #FFFFFF;">
+          <p style="margin-bottom: 0.4rem;">
+            <strong>
+              <%= a_comment.user.username.presence || a_comment.user.email %>
+            </strong>
+            <span class="muted-text">
+              · <%= time_ago_in_words(a_comment.created_at) %> ago
+            </span>
+          </p>
+
+          <p style="line-height: 1.6;">
+            <%= a_comment.body %>
+          </p>
+
+          <% a_comment.replies.order({ :created_at => :asc }).each do |a_reply| %>
+            <div style="border-left: 3px solid #E1D4C8; padding-left: 1rem; margin-top: 1rem;">
+              <p style="margin-bottom: 0.3rem;">
+                <strong>
+                  <%= a_reply.user.username.presence || a_reply.user.email %>
+                </strong>
+                <span class="muted-text">
+                  · <%= time_ago_in_words(a_reply.created_at) %> ago
+                </span>
               </p>
 
-              <p>
-                <small>
-                  <% if a_comment.user.present? %>
-                    by
-                    <a href="/users/<%= a_comment.user.id %>">
-                      <% if a_comment.user.username.present? %>
-                        <%= a_comment.user.username %>
-                      <% else %>
-                        <%= a_comment.user.email %>
-                      <% end %>
-                    </a>
-                  <% else %>
-                    by Unknown user
-                  <% end %>
-
-                  —
-                  <%= time_ago_in_words(a_comment.created_at) %> ago
-                </small>
+              <p style="line-height: 1.6;">
+                <%= a_reply.body %>
               </p>
-
-              <% if a_comment.replies.any? %>
-                <p>
-                  <small>
-                    <%= a_comment.replies.count %> replies
-                  </small>
-                </p>
-              <% end %>
-
-              <% if current_user.present? %>
-                <form action="/insert_comment" method="post" style="margin-top: 0.75rem;">
-                  <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
-                  <input type="hidden" name="query_parent_comment_id" value="<%= a_comment.id %>">
-
-                  <div>
-                    <input type="text" name="query_body" placeholder="Reply to this comment">
-                  </div>
-
-                  <button type="submit">
-                    Reply
-                  </button>
-                </form>
-              <% end %>
-
-              <% if current_user.present? && a_comment.user_id == current_user.id %>
-                <p>
-                  <a href="/delete_comment/<%= a_comment.id %>">
-                    Delete comment
-                  </a>
-                </p>
-              <% end %>
-
-              <% if a_comment.replies.any? %>
-                <div style="margin-left: 2rem; margin-top: 1rem; border-left: 2px solid #eeeeee; padding-left: 1rem;">
-                  <% a_comment.replies.order({ :created_at => :asc }).each do |a_reply| %>
-                    <div style="margin-bottom: 1rem;">
-                      <p>
-                        <%= a_reply.body %>
-                      </p>
-
-                      <p>
-                        <small>
-                          <% if a_reply.user.present? %>
-                            by
-                            <a href="/users/<%= a_reply.user.id %>">
-                              <% if a_reply.user.username.present? %>
-                                <%= a_reply.user.username %>
-                              <% else %>
-                                <%= a_reply.user.email %>
-                              <% end %>
-                            </a>
-                          <% else %>
-                            by Unknown user
-                          <% end %>
-
-                          —
-                          <%= time_ago_in_words(a_reply.created_at) %> ago
-                        </small>
-                      </p>
-
-                      <% if current_user.present? && a_reply.user_id == current_user.id %>
-                        <p>
-                          <a href="/delete_comment/<%= a_reply.id %>">
-                            Delete reply
-                          </a>
-                        </p>
-                      <% end %>
-                    </div>
-                  <% end %>
-                </div>
-              <% end %>
             </div>
-          </li>
-        <% end %>
-      </ul>
+          <% end %>
+
+          <form action="/insert_comment" method="post" style="margin-top: 1rem;">
+            <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
+            <input type="hidden" name="query_parent_comment_id" value="<%= a_comment.id %>">
+
+            <div style="display: flex; gap: 0.7rem;">
+              <input type="text" name="query_body" placeholder="Reply to this comment" style="flex: 1;">
+              <button type="submit">
+                Reply
+              </button>
+            </div>
+          </form>
+        </article>
+      <% end %>
     <% else %>
-      <p>
-        No comments yet.
+      <p class="muted-text">
+        No comments yet. Start the conversation.
       </p>
     <% end %>
 
-    <% if current_user.present? %>
-      <hr>
+    <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #E1D4C8;">
+      <h3 style="color: #5A101A;">
+        Add a comment
+      </h3>
 
       <form action="/insert_comment" method="post">
         <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
 
-        <div>
-          <label for="body_box">
-            Add a comment
-          </label>
+        <textarea name="query_body" rows="3" placeholder="Write something thoughtful, funny, or campus-specific."></textarea>
 
-          <input type="text" id="body_box" name="query_body" placeholder="Write a comment">
-        </div>
-
-        <button type="submit">
-          Add comment
+        <button type="submit" style="margin-top: 0.8rem;">
+          Post comment
         </button>
       </form>
-    <% else %>
-      <p>
-        <a href="/users/sign_in">Sign in</a> to comment.
-      </p>
-    <% end %>
-  </article>
+    </div>
+  </section>
 </section>

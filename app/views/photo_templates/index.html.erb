@@ -1,217 +1,170 @@
-<h1 style="text-align: center;">
-  Maroon Lens
-</h1>
+<section style="max-width: 760px; margin: 0 auto;">
+  <% todays_theme = Theme.where({ :theme_date => Date.today }).at(0) %>
 
-<p style="text-align: center;">
-  A daily photo prompt feed for UChicago campus life.
-</p>
-
-<form action="/users" method="get" style="max-width: 480px; margin: 1rem auto 2rem auto;">
-  <input type="text" name="query_username" placeholder="Search fellows by username and press Enter..." style="background-color: #ffffff; border-radius: 999px; padding-left: 1rem;">
-</form>
-
-<hr>
-
-<article style="max-width: 640px; margin: 0 auto 2rem auto;">
-  <header>
-    <h2>
-      Share a campus photo
-    </h2>
-  </header>
-
-  <% if current_user.present? %>
-    <% if Theme.any? %>
-      <form action="/insert_photo" method="post" enctype="multipart/form-data">
-        <div>
-          <label for="image_file_box">
-            Upload photo from device
-          </label>
-
-          <input type="file" id="image_file_box" name="query_image_file" accept="image/*" required>
-        </div>
-
-        <div>
-          <label for="caption_box">
-            Caption
-          </label>
-
-          <input type="text" id="caption_box" name="query_caption" placeholder="Write a short caption">
-
-          <small>
-            Tip: After posting, you can use private AI tools on your photo page to generate caption ideas or get feedback.
-          </small>
-        </div>
-
-        <div>
-          <label for="location_name_box">
-            Location name
-          </label>
-
-          <input type="text" id="location_name_box" name="query_location_name" placeholder="Start typing a campus location..." class="google-location-autocomplete">
-        </div>
-
-        <div>
-          <label for="theme_id_box">
-            Theme
-          </label>
-
-          <select id="theme_id_box" name="query_theme_id">
-            <% Theme.order({ :theme_date => :desc }).each do |a_theme| %>
-              <option value="<%= a_theme.id %>">
-                <%= a_theme.title %>
-              </option>
-            <% end %>
-          </select>
-        </div>
-
-        <button type="submit">
-          Post photo
-        </button>
-      </form>
-    <% else %>
-      <p>
-        No themes have been created yet. An admin needs to create a theme before users can post photos.
-      </p>
-    <% end %>
-  <% else %>
-    <p>
-      <a href="/users/sign_in">Sign in</a> to share a photo.
+  <div style="margin: 2.5rem 0 2rem 0;">
+    <p style="text-transform: uppercase; letter-spacing: 0.25em; color: #5A101A; font-size: 0.72rem; font-weight: 700; margin-bottom: 0.75rem;">
+      Today on campus
     </p>
-  <% end %>
-</article>
 
-<hr>
+    <h1 style="font-size: 3.2rem; line-height: 1.05; color: #241C1C; margin-bottom: 0.9rem;">
+      What caught your eye today?
+    </h1>
 
-<h2 style="text-align: center;">
-  Recent posts
-</h2>
+    <p class="muted-text" style="font-size: 1.1rem; line-height: 1.7; max-width: 650px;">
+      Post it here. Future you may call it an archive. Present you can call it procrastination with purpose.
+    </p>
 
-<% if @list_of_photos.any? %>
-  <div style="max-width: 640px; margin: 0 auto;">
-    <% @list_of_photos.each do |a_photo| %>
-      <article style="margin-bottom: 2rem; padding: 0; overflow: hidden;">
-        <div style="display: flex; align-items: center; gap: 0.75rem; padding: 1rem;">
-          <% if a_photo.user.present? && a_photo.user.profile_photo_url.present? %>
-            <a href="/users/<%= a_photo.user.id %>">
-              <img src="<%= a_photo.user.profile_photo_url %>" alt="<%= a_photo.user.username %>" style="width: 44px; height: 44px; object-fit: cover; border-radius: 50%;">
-            </a>
-          <% else %>
-            <div style="width: 44px; height: 44px; border-radius: 50%; background-color: #eeeeee; display: flex; align-items: center; justify-content: center;">
-              👤
-            </div>
-          <% end %>
+    <details id="new-photo-form" style="margin-top: 1.5rem;">
+      <summary style="cursor: pointer; list-style: none; display: inline-block; background-color: #5A101A; color: #FAF7F2; padding: 0.8rem 1.15rem; border-radius: 999px; font-weight: 700;">
+        Post a campus photo
+      </summary>
 
-          <div>
-            <% if a_photo.user.present? %>
-              <strong>
-                <a href="/users/<%= a_photo.user.id %>">
-                  <% if a_photo.user.username.present? %>
-                    <%= a_photo.user.username %>
-                  <% else %>
-                    <%= a_photo.user.email %>
-                  <% end %>
-                </a>
-              </strong>
-            <% else %>
-              <strong>
-                Unknown user
-              </strong>
-            <% end %>
+      <article style="padding: 2rem; margin-top: 1.25rem;">
+        <p style="text-transform: uppercase; letter-spacing: 0.25em; color: #5A101A; font-size: 0.72rem; font-weight: 700; margin-top: 0;">
+          New post
+        </p>
 
-            <% if a_photo.location_name.present? %>
-              <br>
-              <small>
-                <a href="https://www.google.com/maps/search/?api=1&query=<%= a_photo.location_name %>" target="_blank">
-                  <%= a_photo.location_name %>
-                </a>
-              </small>
+        <h2 style="margin-top: 0; color: #241C1C;">
+          Share a campus photo
+        </h2>
+
+        <% if todays_theme.present? %>
+          <div style="background-color: #F3E7E4; border: 1px solid #E1D4C8; border-radius: 18px; padding: 1rem; margin-bottom: 1.25rem;">
+            <p style="margin: 0 0 0.3rem 0; color: #5A101A; font-weight: 700;">
+              Today’s theme: <%= todays_theme.title %>
+            </p>
+
+            <% if todays_theme.description.present? %>
+              <p class="muted-text" style="margin: 0; line-height: 1.5;">
+                <%= todays_theme.description %>
+              </p>
             <% end %>
           </div>
-        </div>
 
-        <% if a_photo.image_url.present? %>
-          <a href="/photos/<%= a_photo.id %>">
-            <img src="<%= a_photo.image_url %>" alt="<%= a_photo.caption %>" style="width: 100%; max-height: 720px; object-fit: cover; display: block;">
-          </a>
+          <form action="/insert_photo" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="query_theme_id" value="<%= todays_theme.id %>">
+
+            <div>
+              <label for="photo_file">Upload photo from device</label>
+              <input id="photo_file" type="file" name="query_image_file" accept="image/*" required>
+            </div>
+
+            <div style="margin-top: 1rem;">
+              <label for="photo_caption">Caption</label>
+              <textarea id="photo_caption" name="query_caption" rows="3" placeholder="Write a short caption — or let the photo speak."></textarea>
+            </div>
+
+            <div style="margin-top: 1rem;">
+              <label for="photo_location">Location</label>
+              <input id="photo_location" class="google-location-autocomplete" type="text" name="query_location_name" placeholder="Start typing a campus location">
+            </div>
+
+            <div style="margin-top: 1.25rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+              <button type="submit">
+                Publish photo
+              </button>
+
+              <span class="muted-text">
+                After posting, use private AI tools to polish captions or get feedback.
+              </span>
+            </div>
+          </form>
+        <% else %>
+          <p class="muted-text" style="line-height: 1.6;">
+            No theme has been posted for today yet. Stay tuned before uploading a new theme-based photo.
+          </p>
         <% end %>
+      </article>
+    </details>
+  </div>
 
-        <div style="padding: 1rem;">
-          <% feed_top_level_comment_count = a_photo.comments.where({ :parent_comment_id => nil }).count %>
+  <section>
+    <div style="margin-bottom: 1rem;">
+      <h2 style="margin-top: 0; font-size: 2rem;">
+        Recent posts
+      </h2>
+    </div>
 
-          <p style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 1rem;">
-            <% if current_user.present? %>
+    <% if @list_of_photos.any? %>
+      <% @list_of_photos.each do |a_photo| %>
+        <article style="padding: 0; overflow: hidden; margin-bottom: 2rem;">
+          <div style="padding: 1rem 1.1rem; display: flex; align-items: center; gap: 0.8rem;">
+            <% if a_photo.user.profile_photo_url.present? %>
+              <img src="<%= a_photo.user.profile_photo_url %>" alt="<%= a_photo.user.username %>" style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover;">
+            <% else %>
+              <div style="width: 42px; height: 42px; border-radius: 50%; background-color: #F3E7E4; display: flex; align-items: center; justify-content: center; color: #5A101A; font-weight: 700;">
+                <%= a_photo.user.email.first.upcase %>
+              </div>
+            <% end %>
+
+            <div>
+              <a href="/users/<%= a_photo.user.id %>" class="plain-link" style="font-weight: 700;">
+                <%= a_photo.user.username.presence || a_photo.user.email %>
+              </a>
+
+              <% if a_photo.location_name.present? %>
+                <div style="font-size: 0.9rem;">
+                  <a href="https://www.google.com/maps/search/?api=1&query=<%= ERB::Util.url_encode(a_photo.location_name) %>" target="_blank" style="color: #746861; text-decoration: none;">
+                    <%= a_photo.location_name %>
+                  </a>
+                </div>
+              <% end %>
+            </div>
+          </div>
+
+          <a href="/photos/<%= a_photo.id %>" style="display: block; background-color: #FAF7F2; text-decoration: none;">
+            <img src="<%= a_photo.image_url %>" alt="Campus photo" style="width: 100%; max-height: 520px; object-fit: contain; display: block; background-color: #FAF7F2;">
+          </a>
+
+          <div style="padding: 1rem 1.1rem;">
+            <% feed_top_level_comment_count = a_photo.comments.where({ :parent_comment_id => nil }).count %>
+
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.8rem;">
               <% existing_feed_like = Like.where({ :user_id => current_user.id, :photo_id => a_photo.id }).at(0) %>
 
               <% if existing_feed_like.present? %>
-                <a href="/delete_like/<%= existing_feed_like.id %>?return_to=/photos" style="text-decoration: none; color: #800000; font-size: 1.1rem;">
+                <a href="/delete_like/<%= existing_feed_like.id %>?return_to=/photos" style="text-decoration: none; color: #5A101A; font-size: 1.1rem;">
                   ♥ <%= a_photo.likes.count %>
                 </a>
               <% else %>
                 <form action="/insert_like" method="post" style="display: inline; margin: 0;">
                   <input type="hidden" name="query_photo_id" value="<%= a_photo.id %>">
                   <input type="hidden" name="query_return_to" value="/photos">
-
-                  <button type="submit" style="background: transparent; border: none; padding: 0; margin: 0; color: #800000; font-size: 1.1rem; cursor: pointer;">
+                  <button type="submit" style="background: transparent; border: none; padding: 0; margin: 0; color: #5A101A; font-size: 1.1rem; cursor: pointer;">
                     ♡ <%= a_photo.likes.count %>
                   </button>
                 </form>
               <% end %>
-            <% else %>
-              <a href="/users/sign_in" style="text-decoration: none; color: #800000; font-size: 1.1rem;">
-                ♡ <%= a_photo.likes.count %>
+
+              <a href="/photos/<%= a_photo.id %>#comments" style="text-decoration: none; color: #5A101A; display: inline-flex; align-items: center; gap: 0.35rem;">
+                <span style="width: 16px; height: 12px; border: 1.5px solid #5A101A; border-radius: 6px; display: inline-block;"></span>
+                <%= feed_top_level_comment_count %>
               </a>
+            </div>
+
+            <% if a_photo.caption.present? %>
+              <p style="font-size: 1.05rem; line-height: 1.5; margin-bottom: 0.8rem;">
+                <%= a_photo.caption %>
+              </p>
             <% end %>
 
-            <a href="/photos/<%= a_photo.id %>#comments" style="text-decoration: none; color: #800000; font-size: 1.1rem; display: inline-flex; align-items: center; gap: 0.35rem;">
-              <span style="width: 16px; height: 12px; border: 1.5px solid #800000; border-radius: 6px; display: inline-block;"></span>
-              <%= feed_top_level_comment_count %>
-            </a>
-          </p>
-
-          <% if a_photo.caption.present? %>
-            <p>
-              <% if a_photo.user.present? %>
-                <strong>
-                  <% if a_photo.user.username.present? %>
-                    <%= a_photo.user.username %>
-                  <% else %>
-                    <%= a_photo.user.email %>
-                  <% end %>
-                </strong>
-              <% end %>
-
-              <%= a_photo.caption %>
-            </p>
-          <% end %>
-
-          <% if a_photo.theme.present? %>
-            <p>
-              Theme:
-              <a href="/themes/<%= a_photo.theme.id %>">
-                <%= a_photo.theme.title %>
-              </a>
-            </p>
-          <% end %>
-
-          <p>
-            <small>
-              Posted <%= time_ago_in_words(a_photo.created_at) %> ago
-            </small>
-          </p>
-
-          <p>
-            <a href="/photos/<%= a_photo.id %>">
-              View details and comments
-            </a>
-          </p>
-        </div>
+            <% if a_photo.theme.present? %>
+              <p class="muted-text" style="font-size: 0.9rem; margin-bottom: 0;">
+                Theme:
+                <a href="/themes/<%= a_photo.theme.id %>" class="plain-link" style="font-weight: 700;">
+                  <%= a_photo.theme.title %>
+                </a>
+              </p>
+            <% end %>
+          </div>
+        </article>
+      <% end %>
+    <% else %>
+      <article style="padding: 2rem;">
+        <p class="muted-text">
+          No posts yet. Be the first person brave enough to photograph a squirrel with main-character energy.
+        </p>
       </article>
     <% end %>
-  </div>
-<% else %>
-  <p style="text-align: center;">
-    No photos yet. Be the first to post.
-  </p>
-<% end %>
-
-<hr>
+  </section>
+</section>
