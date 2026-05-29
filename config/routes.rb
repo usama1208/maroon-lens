@@ -63,6 +63,8 @@ Rails.application.routes.draw do
 
   get("/photos/:path_id", { :controller => "photos", :action => "show" })
 
+  get("/photos/:path_id/edit", { :controller => "photos", :action => "edit" })
+
   # UPDATE
   post("/modify_photo/:path_id", { :controller => "photos", :action => "update" })
 
@@ -97,7 +99,8 @@ Rails.application.routes.draw do
   get("/users/:path_id", { :controller => "users", :action => "show" })
 
   # My profile routes
-  get("/my_profile", { :controller => "users", :action => "edit_profile" })
+  get("/my_profile", { :controller => "users", :action => "my_profile" })
+  get("/my_profile/edit", { :controller => "users", :action => "edit_profile" })
   post("/update_my_profile", { :controller => "users", :action => "update_profile" })
 
   devise_for :users

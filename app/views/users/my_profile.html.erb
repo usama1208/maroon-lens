@@ -1,0 +1,91 @@
+<section style="max-width: 900px; margin: 0 auto;">
+  <h1>
+    My Profile
+  </h1>
+
+  <article style="box-shadow: none; border: none; background: transparent;">
+    <div style="display: flex; align-items: center; gap: 2rem; flex-wrap: wrap;">
+      <div>
+        <% if current_user.profile_photo_url.present? %>
+          <img src="<%= current_user.profile_photo_url %>" alt="<%= current_user.username %>" style="width: 150px; height: 150px; object-fit: cover; border-radius: 50%;">
+        <% else %>
+          <div style="width: 150px; height: 150px; border-radius: 50%; background-color: #eeeeee; display: flex; align-items: center; justify-content: center; font-size: 3rem;">
+            👤
+          </div>
+        <% end %>
+      </div>
+
+      <div style="flex: 1;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+          <h1 style="margin-bottom: 0.5rem;">
+            <% if current_user.username.present? %>
+              <%= current_user.username %>
+            <% else %>
+              <%= current_user.email %>
+            <% end %>
+          </h1>
+
+          <a href="/my_profile/edit" style="text-decoration: none; border: 1px solid #800000; color: #800000; padding: 0.35rem 0.75rem; border-radius: 999px; font-size: 0.9rem;">
+            Edit profile
+          </a>
+        </div>
+
+        <p>
+          <strong><%= current_user.photos.count %></strong> posts
+        </p>
+
+        <% if current_user.bio.present? %>
+          <p>
+            <%= current_user.bio %>
+          </p>
+        <% else %>
+          <p>
+            No bio yet.
+          </p>
+        <% end %>
+
+        <% if current_user.instagram_username.present? %>
+          <p>
+            <a href="https://www.instagram.com/<%= current_user.instagram_username %>" target="_blank">
+              📸 Instagram
+            </a>
+          </p>
+        <% end %>
+      </div>
+    </div>
+  </article>
+
+  <hr>
+
+  <% my_photos = current_user.photos.order({ :created_at => :desc }) %>
+
+  <% if my_photos.any? %>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.25rem;">
+      <% my_photos.each do |a_photo| %>
+        <a href="/photos/<%= a_photo.id %>" style="position: relative; display: block; text-decoration: none; overflow: hidden;">
+          <% if a_photo.image_url.present? %>
+            <img src="<%= a_photo.image_url %>" alt="<%= a_photo.caption %>" style="width: 100%; height: 240px; object-fit: cover; display: block;">
+          <% else %>
+            <div style="width: 100%; height: 240px; background-color: #eeeeee; display: flex; align-items: center; justify-content: center;">
+              No image
+            </div>
+          <% end %>
+
+          <div style="position: absolute; right: 8px; bottom: 8px; background-color: rgba(255, 255, 255, 0.75); color: #800000; padding: 0.25rem 0.5rem; border-radius: 999px; font-size: 0.9rem; font-weight: 700;">
+            ♡ <%= a_photo.likes.count %>
+          </div>
+        </a>
+      <% end %>
+    </div>
+  <% else %>
+    <p style="text-align: center;">
+      You have not uploaded any photos yet.
+    </p>
+
+    <p style="text-align: center;">
+      <a href="/photos">
+        Share your first campus photo →
+      </a>
+    </p>
+  <% end %>
+</section>

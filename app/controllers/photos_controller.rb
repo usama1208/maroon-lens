@@ -1,5 +1,5 @@
 class PhotosController < ApplicationController
-  before_action :authenticate_user!, only: [:create, :update, :destroy]
+  before_action :authenticate_user!, only: [:create, :edit, :update, :destroy]
 
   def index
     matching_photos = Photo.all
@@ -17,6 +17,21 @@ class PhotosController < ApplicationController
     @the_photo = matching_photos.at(0)
 
     render({ :template => "photo_templates/show" })
+  end
+
+  def edit
+    the_id = params.fetch("path_id")
+
+    matching_photos = Photo.where({ :id => the_id })
+
+    @the_photo = matching_photos.at(0)
+
+    if @the_photo.user_id != current_user.id
+      redirect_to("/photos/#{@the_photo.id}", { :alert => "You can only edit your own photos." })
+      return
+    end
+
+    render({ :template => "photo_templates/edit" })
   end
 
   def create
@@ -49,11 +64,6 @@ class PhotosController < ApplicationController
       return
     end
 
-    if params.fetch("query_image_file", nil).present?
-      uploaded_image = Cloudinary::Uploader.upload(params.fetch("query_image_file").tempfile)
-      the_photo.image_url = uploaded_image.fetch("secure_url")
-    end
-
     the_photo.caption = params.fetch("query_caption", "")
     the_photo.location_name = params.fetch("query_location_name", "")
     the_photo.theme_id = params.fetch("query_theme_id")
@@ -62,7 +72,7 @@ class PhotosController < ApplicationController
       the_photo.save
       redirect_to("/photos/#{the_photo.id}", { :notice => "Photo updated successfully." })
     else
-      redirect_to("/photos/#{the_photo.id}", { :alert => the_photo.errors.full_messages.to_sentence })
+      redirect_to("/photos/#{the_photo.id}/edit", { :alert => the_photo.errors.full_messages.to_sentence })
     end
   end
 

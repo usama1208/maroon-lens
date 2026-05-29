@@ -6,13 +6,21 @@
   </p>
 
   <article style="padding: 0; overflow: hidden;">
-    <% if @the_photo.image_url.present? %>
-      <img src="<%= @the_photo.image_url %>" alt="<%= @the_photo.caption %>" style="width: 100%; max-height: 820px; object-fit: cover; display: block;">
-    <% else %>
-      <div style="height: 400px; display: flex; align-items: center; justify-content: center; background-color: #eeeeee;">
-        No image provided.
-      </div>
-    <% end %>
+    <div style="position: relative;">
+      <% if @the_photo.image_url.present? %>
+        <img src="<%= @the_photo.image_url %>" alt="<%= @the_photo.caption %>" style="width: 100%; max-height: 820px; object-fit: cover; display: block;">
+      <% else %>
+        <div style="height: 400px; display: flex; align-items: center; justify-content: center; background-color: #eeeeee;">
+          No image provided.
+        </div>
+      <% end %>
+
+      <% if current_user.present? && @the_photo.user_id == current_user.id %>
+        <a href="/photos/<%= @the_photo.id %>/edit" style="position: absolute; top: 12px; right: 12px; background-color: rgba(255, 255, 255, 0.65); color: #800000; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 1.2rem; font-weight: 700;">
+          ✏️
+        </a>
+      <% end %>
+    </div>
 
     <div style="padding: 1rem;">
       <p>
@@ -25,9 +33,11 @@
         </strong>
       </p>
 
-      <h2>
-        <%= @the_photo.caption %>
-      </h2>
+      <% if @the_photo.caption.present? %>
+        <h2>
+          <%= @the_photo.caption %>
+        </h2>
+      <% end %>
 
       <p>
         Posted by
@@ -89,14 +99,6 @@
       <% else %>
         <p>
           <a href="/users/sign_in">Sign in</a> to like this photo.
-        </p>
-      <% end %>
-
-      <% if current_user.present? && @the_photo.user_id == current_user.id %>
-        <p>
-          <a href="/delete_photo/<%= @the_photo.id %>">
-            Delete photo
-          </a>
         </p>
       <% end %>
     </div>
@@ -177,159 +179,4 @@
       </p>
     <% end %>
   </article>
-
-  <% if current_user.present? && @the_photo.user_id == current_user.id %>
-    <hr>
-
-    <article>
-      <header>
-        <h2>
-          AI tools for this post
-        </h2>
-      </header>
-
-      <h3>
-        Generate caption ideas
-      </h3>
-
-      <form action="/insert_ai_suggestion" method="post">
-        <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
-        <input type="hidden" name="query_suggestion_type" value="caption">
-
-        <div>
-          <label for="caption_tone_box">
-            Caption tone
-          </label>
-
-          <select id="caption_tone_box" name="query_tone">
-            <option value="warm">Warm</option>
-            <option value="funny">Funny</option>
-            <option value="academic">Academic</option>
-            <option value="dramatic">Dramatic</option>
-          </select>
-        </div>
-
-        <button type="submit">
-          Generate caption ideas
-        </button>
-      </form>
-
-      <hr>
-
-      <h3>
-        Get photo feedback
-      </h3>
-
-      <p>
-        Crisp, private feedback for the photographer.
-      </p>
-
-      <form action="/insert_ai_suggestion" method="post">
-        <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
-        <input type="hidden" name="query_suggestion_type" value="feedback">
-        <input type="hidden" name="query_tone" value="neutral">
-
-        <button type="submit">
-          Get photo feedback
-        </button>
-      </form>
-
-      <% owner_suggestions = AiSuggestion.where({ :photo_id => @the_photo.id, :user_id => current_user.id }).order({ :created_at => :desc }) %>
-
-      <% if owner_suggestions.any? %>
-        <hr>
-
-        <h3>
-          Your latest AI suggestions
-        </h3>
-
-        <ul>
-          <% owner_suggestions.each do |a_suggestion| %>
-            <li>
-              <p>
-                <strong>
-                  <%= a_suggestion.suggestion_type.capitalize %>
-
-                  <% if a_suggestion.suggestion_type == "caption" %>
-                    —
-                    <%= a_suggestion.tone.capitalize %>
-                  <% end %>
-                </strong>
-              </p>
-
-              <p>
-                <%= a_suggestion.response %>
-              </p>
-
-              <p>
-                <a href="/delete_ai_suggestion/<%= a_suggestion.id %>">
-                  Delete suggestion
-                </a>
-              </p>
-            </li>
-          <% end %>
-        </ul>
-      <% end %>
-    </article>
-
-    <hr>
-
-    <article>
-      <header>
-        <h2>
-          Edit photo
-        </h2>
-      </header>
-
-      <form action="/modify_photo/<%= @the_photo.id %>" method="post" enctype="multipart/form-data">
-        <div>
-          <label for="image_file_box">
-            Upload replacement photo from device
-          </label>
-
-          <input type="file" id="image_file_box" name="query_image_file" accept="image/*">
-        </div>
-
-        <div>
-          <label for="caption_box">
-            Caption
-          </label>
-
-          <input type="text" id="caption_box" name="query_caption" value="<%= @the_photo.caption %>">
-        </div>
-
-        <div>
-          <label for="location_name_box">
-            Location name
-          </label>
-
-          <input type="text" id="location_name_box" name="query_location_name" value="<%= @the_photo.location_name %>">
-        </div>
-
-        <div>
-          <label for="theme_id_box">
-            Theme
-          </label>
-
-          <select id="theme_id_box" name="query_theme_id">
-            <% Theme.order({ :theme_date => :desc }).each do |a_theme| %>
-              <% if a_theme.id == @the_photo.theme_id %>
-                <option value="<%= a_theme.id %>" selected>
-                  <%= a_theme.title %>
-                </option>
-              <% else %>
-                <option value="<%= a_theme.id %>">
-                  <%= a_theme.title %>
-                </option>
-              <% end %>
-            <% end %>
-          </select>
-        </div>
-
-        <button type="submit">
-          Update photo
-        </button>
-      </form>
-    </article>
-  <% end %>
 </section>

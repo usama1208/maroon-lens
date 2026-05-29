@@ -1,20 +1,18 @@
 class UsersController < ApplicationController
-  before_action :authenticate_user!, only: [:index, :edit_profile, :update_profile]
+  before_action :authenticate_user!, only: [:index, :my_profile, :edit_profile, :update_profile]
 
   def index
-    if admin_user? == false
-      redirect_to("/", { :alert => "Only admins can view the users directory." })
-      return
-    end
+    search_term = params.fetch("query_username", "")
 
-    if params.fetch("query_username", "").present?
-      search_term = params.fetch("query_username")
-
+    if search_term.present?
       matching_users = User.where("username ILIKE ?", "%#{search_term}%")
-    else
+    elsif admin_user?
       matching_users = User.all
+    else
+      matching_users = User.none
     end
 
+    @query_username = search_term
     @list_of_users = matching_users.order({ :created_at => :desc })
 
     render({ :template => "users/index" })
@@ -30,6 +28,12 @@ class UsersController < ApplicationController
     render({ :template => "users/show" })
   end
 
+  def my_profile
+    @the_user = current_user
+
+    render({ :template => "users/my_profile" })
+  end
+
   def edit_profile
     @the_user = current_user
 
@@ -39,16 +43,21 @@ class UsersController < ApplicationController
   def update_profile
     the_user = current_user
 
-    the_user.username = params.fetch("query_username")
-    the_user.bio = params.fetch("query_bio")
-    the_user.profile_photo_url = params.fetch("query_profile_photo_url")
-    the_user.instagram_username = params.fetch("query_instagram_username")
+    the_user.username = params.fetch("query_username", "")
+    the_user.bio = params.fetch("query_bio", "")
+
+    if params.fetch("query_profile_photo_file", nil).present?
+      uploaded_image = Cloudinary::Uploader.upload(params.fetch("query_profile_photo_file").tempfile)
+      the_user.profile_photo_url = uploaded_image.fetch("secure_url")
+    end
+
+    the_user.instagram_username = params.fetch("query_instagram_username", "")
 
     if the_user.valid?
       the_user.save
-      redirect_to("/users/#{the_user.id}", { :notice => "Profile updated successfully." })
+      redirect_to("/my_profile", { :notice => "Profile updated successfully." })
     else
-      redirect_to("/my_profile", { :alert => the_user.errors.full_messages.to_sentence })
+      redirect_to("/my_profile/edit", { :alert => the_user.errors.full_messages.to_sentence })
     end
   end
 end

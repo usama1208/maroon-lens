@@ -86,6 +86,69 @@
         margin: 0;
       }
     </style>
+  
+    <script>
+  window.googleMapsApiKey = "<%= ENV.fetch("GOOGLE_MAPS_API_KEY", "") %>";
+</script>
+
+<script>
+  function initGooglePlacesAutocomplete() {
+    var locationInputs = document.querySelectorAll(".google-location-autocomplete");
+
+    locationInputs.forEach(function(input) {
+      if (input.dataset.googleAutocompleteReady === "true") {
+        return;
+      }
+
+      var autocomplete = new google.maps.places.Autocomplete(input, {
+        fields: ["formatted_address", "name"],
+        types: ["establishment", "geocode"]
+      });
+
+      autocomplete.addListener("place_changed", function() {
+        var place = autocomplete.getPlace();
+
+        if (place.name && place.formatted_address) {
+          input.value = place.name + ", " + place.formatted_address;
+        } else if (place.formatted_address) {
+          input.value = place.formatted_address;
+        } else if (place.name) {
+          input.value = place.name;
+        }
+      });
+
+      input.dataset.googleAutocompleteReady = "true";
+    });
+  }
+
+  function loadGooglePlacesScript() {
+    if (window.googleMapsApiKey === "") {
+      return;
+    }
+
+    if (window.google && window.google.maps && window.google.maps.places) {
+      initGooglePlacesAutocomplete();
+      return;
+    }
+
+    var existingScript = document.getElementById("google-maps-places-script");
+
+    if (existingScript) {
+      return;
+    }
+
+    var script = document.createElement("script");
+    script.id = "google-maps-places-script";
+    script.src = "https://maps.googleapis.com/maps/api/js?key=" + window.googleMapsApiKey + "&libraries=places&callback=initGooglePlacesAutocomplete";
+    script.async = true;
+    script.defer = true;
+
+    document.head.appendChild(script);
+  }
+
+  document.addEventListener("DOMContentLoaded", loadGooglePlacesScript);
+  document.addEventListener("turbo:load", loadGooglePlacesScript);
+</script>
   </head>
 
   <body>
@@ -100,10 +163,7 @@
         <div class="nav-links">
           <a href="/photos">Feed</a>
           <a href="/themes">Themes</a>
-          <% if admin_user? %>
-            <a href="/users">Users</a>
-          <% end %>
-
+        
           <% if current_user.present? %>
             <a href="/my_profile">My profile</a>
 
