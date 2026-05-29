@@ -23,15 +23,33 @@
     </div>
 
     <div style="padding: 1rem;">
-      <p>
-        <strong>
-          👍 <%= @the_photo.likes.count %>
-        </strong>
-        &nbsp;
-        <strong>
+      <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+        <% if current_user.present? %>
+          <% existing_like = Like.where({ :user_id => current_user.id, :photo_id => @the_photo.id }).at(0) %>
+
+          <% if existing_like.present? %>
+            <a href="/delete_like/<%= existing_like.id %>" style="text-decoration: none; font-size: 1.2rem;">
+              ❤️ <%= @the_photo.likes.count %>
+            </a>
+          <% else %>
+            <form action="/insert_like" method="post" style="display: inline; margin: 0;">
+              <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
+
+              <button type="submit" style="background: transparent; border: none; padding: 0; margin: 0; color: #800000; font-size: 1.2rem; cursor: pointer;">
+                ♡ <%= @the_photo.likes.count %>
+              </button>
+            </form>
+          <% end %>
+        <% else %>
+          <a href="/users/sign_in" style="text-decoration: none; font-size: 1.2rem;">
+            ♡ <%= @the_photo.likes.count %>
+          </a>
+        <% end %>
+
+        <a href="#comments" style="text-decoration: none; font-size: 1.2rem;">
           💬 <%= @the_photo.comments.count %>
-        </strong>
-      </p>
+        </a>
+      </div>
 
       <% if @the_photo.caption.present? %>
         <h2>
@@ -77,77 +95,112 @@
           Posted <%= time_ago_in_words(@the_photo.created_at) %> ago
         </small>
       </p>
-
-      <% if current_user.present? %>
-        <% existing_like = Like.where({ :user_id => current_user.id, :photo_id => @the_photo.id }).at(0) %>
-
-        <% if existing_like.present? %>
-          <p>
-            <a href="/delete_like/<%= existing_like.id %>">
-              Unlike this photo
-            </a>
-          </p>
-        <% else %>
-          <form action="/insert_like" method="post">
-            <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
-
-            <button type="submit">
-              Like this photo
-            </button>
-          </form>
-        <% end %>
-      <% else %>
-        <p>
-          <a href="/users/sign_in">Sign in</a> to like this photo.
-        </p>
-      <% end %>
     </div>
   </article>
 
   <hr>
 
-  <article>
+  <article id="comments">
     <header>
       <h2>
         Comments
       </h2>
     </header>
 
-    <% if @the_photo.comments.any? %>
-      <ul>
-        <% @the_photo.comments.order({ :created_at => :desc }).each do |a_comment| %>
-          <li>
-            <p>
-              <%= a_comment.body %>
-            </p>
+    <% top_level_comments = @the_photo.comments.where({ :parent_comment_id => nil }).order({ :created_at => :desc }) %>
 
-            <p>
-              <small>
-                <% if a_comment.user.present? %>
-                  by
-                  <a href="/users/<%= a_comment.user.id %>">
-                    <% if a_comment.user.username.present? %>
-                      <%= a_comment.user.username %>
-                    <% else %>
-                      <%= a_comment.user.email %>
-                    <% end %>
-                  </a>
-                <% else %>
-                  by Unknown user
-                <% end %>
-
-                —
-                <%= time_ago_in_words(a_comment.created_at) %> ago
-              </small>
-            </p>
-
-            <% if current_user.present? && a_comment.user_id == current_user.id %>
+    <% if top_level_comments.any? %>
+      <ul style="list-style: none; padding-left: 0;">
+        <% top_level_comments.each do |a_comment| %>
+          <li style="margin-bottom: 1.5rem;">
+            <div style="border-bottom: 1px solid #eeeeee; padding-bottom: 1rem;">
               <p>
-                <a href="/delete_comment/<%= a_comment.id %>">
-                  Delete comment
-                </a>
+                <%= a_comment.body %>
               </p>
-            <% end %>
+
+              <p>
+                <small>
+                  <% if a_comment.user.present? %>
+                    by
+                    <a href="/users/<%= a_comment.user.id %>">
+                      <% if a_comment.user.username.present? %>
+                        <%= a_comment.user.username %>
+                      <% else %>
+                        <%= a_comment.user.email %>
+                      <% end %>
+                    </a>
+                  <% else %>
+                    by Unknown user
+                  <% end %>
+
+                  —
+                  <%= time_ago_in_words(a_comment.created_at) %> ago
+                </small>
+              </p>
+
+              <% if current_user.present? %>
+                <form action="/insert_comment" method="post" style="margin-top: 0.75rem;">
+                  <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
+                  <input type="hidden" name="query_parent_comment_id" value="<%= a_comment.id %>">
+
+                  <div>
+                    <input type="text" name="query_body" placeholder="Reply to this comment">
+                  </div>
+
+                  <button type="submit">
+                    Reply
+                  </button>
+                </form>
+              <% end %>
+
+              <% if current_user.present? && a_comment.user_id == current_user.id %>
+                <p>
+                  <a href="/delete_comment/<%= a_comment.id %>">
+                    Delete comment
+                  </a>
+                </p>
+              <% end %>
+
+              <% if a_comment.replies.any? %>
+                <div style="margin-left: 2rem; margin-top: 1rem; border-left: 2px solid #eeeeee; padding-left: 1rem;">
+                  <% a_comment.replies.order({ :created_at => :asc }).each do |a_reply| %>
+                    <div style="margin-bottom: 1rem;">
+                      <p>
+                        <%= a_reply.body %>
+                      </p>
+
+                      <p>
+                        <small>
+                          <% if a_reply.user.present? %>
+                            by
+                            <a href="/users/<%= a_reply.user.id %>">
+                              <% if a_reply.user.username.present? %>
+                                <%= a_reply.user.username %>
+                              <% else %>
+                                <%= a_reply.user.email %>
+                              <% end %>
+                            </a>
+                          <% else %>
+                            by Unknown user
+                          <% end %>
+
+                          —
+                          <%= time_ago_in_words(a_reply.created_at) %> ago
+                        </small>
+                      </p>
+
+                      <% if current_user.present? && a_reply.user_id == current_user.id %>
+                        <p>
+                          <a href="/delete_comment/<%= a_reply.id %>">
+                            Delete reply
+                          </a>
+                        </p>
+                      <% end %>
+                    </div>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
           </li>
         <% end %>
       </ul>
@@ -158,6 +211,8 @@
     <% end %>
 
     <% if current_user.present? %>
+      <hr>
+
       <form action="/insert_comment" method="post">
         <input type="hidden" name="query_photo_id" value="<%= @the_photo.id %>">
 

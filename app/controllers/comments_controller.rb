@@ -24,6 +24,7 @@ class CommentsController < ApplicationController
     the_comment.body = params.fetch("query_body")
     the_comment.user_id = current_user.id
     the_comment.photo_id = params.fetch("query_photo_id")
+    the_comment.parent_comment_id = params.fetch("query_parent_comment_id", nil)
 
     if the_comment.valid?
       the_comment.save

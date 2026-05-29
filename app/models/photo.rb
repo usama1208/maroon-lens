@@ -22,6 +22,5 @@ class Photo < ApplicationRecord
   has_many :likers, through: :likes, source: :user
 
   validates :image_url, presence: true
-  validates :caption, presence: true
-  validates :image_url, :theme_id, presence: true
+  validates :theme_id, presence: true
 end

@@ -28,6 +28,11 @@ class AiSuggestionsController < ApplicationController
 
     photo = Photo.where({ :id => the_ai_suggestion.photo_id }).at(0)
 
+    if photo.user_id != current_user.id
+      redirect_to("/photos/#{photo.id}", { :alert => "You can only generate AI suggestions for your own photos." })
+      return
+    end
+
     prompt = build_prompt(photo, the_ai_suggestion.suggestion_type, the_ai_suggestion.tone)
 
     begin
@@ -43,9 +48,9 @@ class AiSuggestionsController < ApplicationController
 
     if the_ai_suggestion.valid?
       the_ai_suggestion.save
-      redirect_to("/photos/#{the_ai_suggestion.photo_id}", { :notice => "AI suggestion created successfully." })
+      redirect_to("/photos/#{the_ai_suggestion.photo_id}/edit", { :notice => "AI suggestion created successfully." })
     else
-      redirect_to("/photos/#{the_ai_suggestion.photo_id}", { :alert => the_ai_suggestion.errors.full_messages.to_sentence })
+      redirect_to("/photos/#{the_ai_suggestion.photo_id}/edit", { :alert => the_ai_suggestion.errors.full_messages.to_sentence })
     end
   end
 
@@ -64,9 +69,9 @@ class AiSuggestionsController < ApplicationController
 
     if the_ai_suggestion.valid?
       the_ai_suggestion.save
-      redirect_to("/photos/#{the_ai_suggestion.photo_id}", { :notice => "AI suggestion updated successfully." })
+      redirect_to("/photos/#{the_ai_suggestion.photo_id}/edit", { :notice => "AI suggestion updated successfully." })
     else
-      redirect_to("/photos/#{the_ai_suggestion.photo_id}", { :alert => the_ai_suggestion.errors.full_messages.to_sentence })
+      redirect_to("/photos/#{the_ai_suggestion.photo_id}/edit", { :alert => the_ai_suggestion.errors.full_messages.to_sentence })
     end
   end
 
@@ -82,7 +87,7 @@ class AiSuggestionsController < ApplicationController
 
     the_ai_suggestion.destroy
 
-    redirect_to("/photos/#{photo_id}", { :notice => "AI suggestion deleted successfully." })
+    redirect_to("/photos/#{photo_id}/edit", { :notice => "AI suggestion deleted successfully." })
   end
 
   private
@@ -103,15 +108,15 @@ Do not use hashtags."
     elsif suggestion_type == "feedback"
       return "You are giving crisp, practical feedback to the photographer for a UChicago campus photo app called Maroon Lens.
 
-    Photo details:
-    Caption: #{photo.caption}
-    Location: #{photo.location_name}
-    Theme: #{photo.theme&.title}
+Photo details:
+Caption: #{photo.caption}
+Location: #{photo.location_name}
+Theme: #{photo.theme&.title}
 
-    Give short feedback in 2 sentences maximum.
-    Focus on the photo as a post: what works well and one specific improvement.
-    Do not mention tone, persona, or style category.
-    Do not give caption options."
+Give short feedback in 2 sentences maximum.
+Focus on the photo as a post: what works well and one specific improvement.
+Do not mention tone, persona, or style category.
+Do not give caption options."
     else
       return "Write a helpful suggestion for this campus photo: #{photo.caption}"
     end
